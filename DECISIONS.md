@@ -2,6 +2,25 @@
 
 Catatan keputusan yang tidak tertulis eksplisit di PRD v3 (aturan 9.1). Terbaru di atas.
 
+## M4 — Halaman publik, kalender, estimasi harga, tombol WhatsApp (14 Des 2026)
+
+1. **Tanpa paket npm baru.** Dua bahasa dibuat dengan segmen `app/[lang]` (`id` default, `en`) + kamus TypeScript (`lib/i18n/`), bukan next-intl. Kalender publik, validasi form, dan pengubah Markdown juga ditulis sendiri. Alasannya: kebutuhannya kecil dan tidak perlu menambah dependensi.
+2. **Dua root layout:** `app/[lang]/layout.tsx` (publik, `<html lang>` sesuai bahasa) dan `app/dashboard/layout.tsx` (Indonesia saja). Halaman 404 di luar keduanya memakai `app/global-not-found.tsx` (dua bahasa). `/` dialihkan ke `/id` lewat `redirects()` di `next.config.ts`.
+3. **Data publik dibaca saat permintaan** (anon, tunduk RLS) di dalam `<Suspense>`, bukan di-cache. Build tidak butuh Supabase dan perubahan owner langsung tampil. File konten (FAQ, privasi, ulasan, lokasi) di-cache dengan `"use cache"`.
+4. **Kalender di halaman detail dibaca dari browser** lalu didengarkan lewat Realtime (`postgres_changes` di tabel `availability`). Event DELETE tidak bisa difilter per villa, jadi disaring di klien. Cadangan: jika saluran Realtime belum/tidak tersambung, kalender diambil ulang tiap 5 detik; juga saat tersambung ulang, saat tab kembali aktif, dan saat sinyal kembali.
+5. **Pilihan tamu yang bentrok dengan perubahan baru** tidak dihapus diam-diam: kotak booking menampilkan "Kalender baru saja berubah." + "Ada tanggal yang sudah tidak tersedia" dan tombol WhatsApp nonaktif sampai tanggal dipilih ulang.
+6. **Batas kalender publik:** hari ini sampai 12 bulan ke depan (malam terakhir = hari ini + 12 bulan − 1), dihitung di `VILLA_TIMEZONE`. Hari check-out boleh jatuh di tanggal yang sudah terisi (malam itu tidak ikut dihitung).
+7. **Tarif musiman tumpang tindih:** yang `start_date`-nya paling akhir menang (9.5); jika sama, id terbesar, supaya hasilnya selalu sama. Harga "mulai dari" di kartu = terendah dari harga dasar dan weekend (tarif musiman tidak ikut).
+8. **Klik WhatsApp dicatat lewat RPC baru `log_wa_click`** (migrasi `20261214000400`), `security definer`, boleh dipanggil anon. Dikirim dengan `fetch(..., { keepalive: true })` tanpa menunggu dan error diabaikan, sehingga WhatsApp selalu terbuka. Tombol mengambang mencatat `villa_id = null`.
+9. **"Diperbarui … lalu" (B-06) lewat RPC `get_villa_last_updated`.** `availability_log` hanya boleh dibaca owner (9.4), jadi fungsi ini hanya mengembalikan satu waktu (perubahan terakhir villa aktif), tanpa isi log.
+10. **Pesan tanpa tanggal** memakai teks tetap (bukan template owner): "Halo {nama_website}, saya ingin bertanya tentang {nama_villa}." / versi EN; tombol mengambang tanpa nama villa. Pesan dengan tanggal memakai template owner sesuai bahasa halaman; placeholder tak dikenal dibiarkan apa adanya.
+11. **Nama situs:** judul tab & header memakai env `NEXT_PUBLIC_SITE_NAME` (default "Danka Villa") agar halaman bisa dibangun tanpa database; `{nama_website}` di pesan WhatsApp tetap dari `settings.site_name`.
+12. **Villa nonaktif / slug tidak ada:** halaman "tidak ditemukan" dengan `noindex`. Karena isi halaman dialirkan (streaming), kode HTTP-nya bisa tetap 200 (*soft 404*). Dicek lagi saat SEO di M6.
+13. **Filter "cek semua villa" (B-05)** ada di `/[lang]/villa` sebagai form GET (`?checkin=&checkout=&tamu=`), memakai validasi yang sama dengan kotak booking; link kartu membawa pilihan itu ke halaman detail.
+14. **Konten statis:** `content/faq.{id,en}.md`, `content/privacy.{id,en}.md`, `content/reviews.json` (ulasan contoh), dan tambahan `content/location.json` (alamat, akses, wisata terdekat untuk F-04, tidak disebut di daftar file PRD). Isinya contoh; `mapsQuery` sengaja kosong sehingga peta disembunyikan sampai owner mengisinya. FAQ tidak mengarang angka DP atau aturan pembatalan.
+15. **Link Google Maps villa** hanya dipakai jika `http(s)`; nilai lain diabaikan.
+16. **Tes:** logika harga, validasi, pilihan tanggal, pesan WhatsApp, format, dan payload Realtime di `src/lib/public-site.test.ts`; kotak booking dengan API palsu di `booking-panel.test.tsx`; RPC baru di `supabase/tests/database/public_rpc.test.sql`; E2E tamu (pilih tanggal → link WA, tanggal terisi tidak bisa dipilih, perubahan dashboard tampil ≤ 5 detik) di `e2e/public-booking.spec.ts`.
+
 ## M3 — Dashboard pegawai & RPC ubah status (14 Des 2026)
 
 1. **Konfirmasi kedua berlaku untuk semua status tujuan.** 9.5 menyebut `ALREADY_BOOKED` saat `p_status = 'booked'`; 4.4 dan kriteria M3 ("menimpa booking butuh konfirmasi kedua") meminta peringatan setiap kali tanggal Sudah Dipesan akan diganti. `set_availability` memunculkan `ALREADY_BOOKED` jika ada tanggal `booked` di pilihan dan `p_force = false`, apa pun status tujuannya (termasuk mengubah ke Tersedia, yang menghapus booking). Kasus di 9.5 tetap tercakup.

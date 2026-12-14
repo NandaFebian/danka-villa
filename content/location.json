@@ -1,0 +1,30 @@
+{
+  "_catatan": "Lokasi untuk beranda (PRD F-04). Contoh dummy; ganti dengan alamat & tempat wisata asli. mapsQuery = alamat atau nama tempat untuk peta Google Maps (embed tanpa API key); kosong = peta disembunyikan.",
+  "mapsQuery": "",
+  "address": {
+    "id": "Alamat lengkap villa akan diisi di sini.",
+    "en": "The villa's full address will go here."
+  },
+  "access": {
+    "id": [
+      "Sekitar 45 menit dari bandara (contoh).",
+      "Jalan bisa dilalui mobil dan bus kecil (contoh)."
+    ],
+    "en": [
+      "About 45 minutes from the airport (sample).",
+      "The road is accessible by car and minibus (sample)."
+    ]
+  },
+  "nearby": {
+    "id": [
+      "Pantai terdekat, 10 menit (contoh)",
+      "Pasar oleh-oleh, 15 menit (contoh)",
+      "Air terjun, 30 menit (contoh)"
+    ],
+    "en": [
+      "Nearest beach, 10 minutes (sample)",
+      "Souvenir market, 15 minutes (sample)",
+      "Waterfall, 30 minutes (sample)"
+    ]
+  }
+}

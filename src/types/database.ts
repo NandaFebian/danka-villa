@@ -280,6 +280,14 @@ export type Database = {
           updated_by_name: string | null;
         }[];
       };
+      log_wa_click: {
+        Args: { p_villa_id: string | null; p_lang: Lang; p_has_dates: boolean };
+        Returns: undefined;
+      };
+      get_villa_last_updated: {
+        Args: { p_villa_id: string };
+        Returns: string | null;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

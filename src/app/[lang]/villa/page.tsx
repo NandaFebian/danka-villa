@@ -1,0 +1,234 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { ComingSoon } from "@/components/public/coming-soon";
+import { LoadError } from "@/components/public/load-error";
+import { VillaCard } from "@/components/public/villa-card";
+import {
+  parseStayQuery,
+  publicBounds,
+  stayQueryString,
+  validateBooking,
+} from "@/lib/booking";
+import { todayIn, type IsoDate } from "@/lib/calendar/dates";
+import { VILLA_TIMEZONE } from "@/lib/config";
+import { isLang, localePath, type Lang } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { formatRupiah, formatShortDate } from "@/lib/i18n/format";
+import { estimatePrice } from "@/lib/pricing";
+import {
+  availabilityForVillas,
+  getSettings,
+  listVillas,
+  type PublicVilla,
+} from "@/lib/public-data";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/villa">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  const t = getDictionary(lang);
+  return { title: t.meta.villasTitle, description: t.meta.villasDescription };
+}
+
+// Daftar villa aktif (F-02) + filter tanggal & jumlah tamu (B-05).
+export default async function VillasPage({ params, searchParams }: PageProps<"/[lang]/villa">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  const t = getDictionary(lang);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10">
+      <h1 className="text-3xl font-semibold tracking-tight">{t.villas.title}</h1>
+      <p className="mt-2 text-muted-foreground">{t.villas.intro}</p>
+      <Suspense fallback={<p className="mt-8 text-muted-foreground">{t.common.loading}</p>}>
+        <VillaResults lang={lang} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+type Search = { checkIn: IsoDate; checkOut: IsoDate; guests: number };
+
+async function VillaResults({
+  lang,
+  searchParams,
+}: {
+  lang: Lang;
+  searchParams: PageProps<"/[lang]/villa">["searchParams"];
+}) {
+  const t = getDictionary(lang);
+  const query = parseStayQuery(await searchParams);
+  await connection();
+  const today = todayIn(VILLA_TIMEZONE);
+  const bounds = publicBounds(today);
+
+  const hasAny = !!(query.checkIn || query.checkOut || query.guests);
+  const search: Search | null =
+    query.checkIn && query.checkOut
+      ? { checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests ?? 1 }
+      : null;
+
+  let villas: PublicVilla[];
+  let statuses: Record<string, Record<IsoDate, "booked" | "blocked">> = {};
+  try {
+    villas = await listVillas();
+    if (search && search.checkOut > search.checkIn) {
+      statuses = await availabilityForVillas(
+        villas.map((v) => v.id),
+        search.checkIn,
+        search.checkOut,
+      );
+    }
+  } catch {
+    return (
+      <div className="mt-8">
+        <LoadError lang={lang} />
+      </div>
+    );
+  }
+
+  if (villas.length === 0) {
+    const settings = await getSettings().catch(() => null);
+    return (
+      <div className="mt-8">
+        <ComingSoon lang={lang} settings={settings} />
+      </div>
+    );
+  }
+
+  // Validasi rentang dengan aturan yang sama seperti kotak booking (9.5).
+  const results = search
+    ? villas.map((villa) => ({
+        villa,
+        validation: validateBooking(search, {
+          today,
+          capacity: villa.capacity,
+          villa,
+          rates: villa.rates,
+          statuses: statuses[villa.id] ?? {},
+        }),
+      }))
+    : null;
+
+  // Kesalahan yang berlaku untuk semua villa = pilihan tamu belum benar.
+  const invalidSearch =
+    (hasAny && !search) ||
+    (results?.[0]?.validation.issues.some((i) =>
+      ["DATE_PAST", "INVALID_RANGE", "OUT_OF_RANGE", "TOO_FEW_GUESTS"].includes(i.code),
+    ) ??
+      false);
+
+  const shown = results && !invalidSearch ? results.filter((r) => r.validation.ok) : null;
+
+  return (
+    <>
+      <form
+        method="get"
+        action={localePath(lang, "/villa")}
+        className="mt-8 grid gap-4 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[1fr_1fr_8rem_auto] sm:items-end"
+        aria-label={t.villas.filterTitle}
+      >
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t.villas.checkIn}
+          <input
+            type="date"
+            name="checkin"
+            required
+            min={bounds.min}
+            max={bounds.lastNight}
+            defaultValue={query.checkIn ?? ""}
+            className="h-12 rounded-md border bg-background px-3 text-base"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t.villas.checkOut}
+          <input
+            type="date"
+            name="checkout"
+            required
+            min={bounds.min}
+            max={bounds.maxCheckOut}
+            defaultValue={query.checkOut ?? ""}
+            className="h-12 rounded-md border bg-background px-3 text-base"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t.villas.guests}
+          <input
+            type="number"
+            name="tamu"
+            min={1}
+            max={99}
+            inputMode="numeric"
+            defaultValue={query.guests ?? 2}
+            className="h-12 rounded-md border bg-background px-3 text-base"
+          />
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            className="h-12 flex-1 rounded-md bg-emerald-600 px-4 font-semibold text-white hover:bg-emerald-700 sm:flex-none"
+          >
+            {t.villas.search}
+          </button>
+          {hasAny ? (
+            <Link
+              href={localePath(lang, "/villa")}
+              className="flex h-12 items-center rounded-md border bg-background px-4 text-sm font-medium hover:bg-accent"
+            >
+              {t.villas.reset}
+            </Link>
+          ) : null}
+        </div>
+      </form>
+
+      {invalidSearch ? (
+        <p role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+          {t.villas.invalidFilter}
+        </p>
+      ) : null}
+
+      {search && shown ? (
+        <p className="mt-6 font-medium" aria-live="polite">
+          {t.villas.resultsFor(
+            `${formatShortDate(search.checkIn, lang)} – ${formatShortDate(search.checkOut, lang)}`,
+            search.guests,
+          )}
+        </p>
+      ) : null}
+
+      {shown && shown.length === 0 ? (
+        <p className="mt-4 rounded-lg border p-4 text-muted-foreground">{t.villas.noneAvailable}</p>
+      ) : null}
+
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="villa-list">
+        {(shown ?? villas.map((villa) => ({ villa, validation: null }))).map(({ villa }, i) => {
+          const base = localePath(lang, `/villa/${villa.slug}`);
+          if (search && shown) {
+            const estimate = estimatePrice(villa, villa.rates, search.checkIn, search.checkOut);
+            return (
+              <VillaCard
+                key={villa.id}
+                villa={villa}
+                lang={lang}
+                href={`${base}${stayQueryString(search)}`}
+                preload={i === 0}
+                extra={
+                  <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                    <span className="font-semibold">{t.villas.available}</span>
+                    {" · "}
+                    {t.villas.estimateFor(estimate.nights.length)}: {formatRupiah(estimate.total)}
+                  </p>
+                }
+              />
+            );
+          }
+          return <VillaCard key={villa.id} villa={villa} lang={lang} href={base} preload={i === 0} />;
+        })}
+      </div>
+    </>
+  );
+}

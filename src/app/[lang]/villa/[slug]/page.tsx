@@ -1,0 +1,249 @@
+import { ArrowLeft, Bath, BedDouble, Check, MapPin, Users } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { BookingPanel } from "@/components/public/booking-panel";
+import { LoadError } from "@/components/public/load-error";
+import { VillaPhoto } from "@/components/public/villa-photo";
+import { parseStayQuery } from "@/lib/booking";
+import { todayIn } from "@/lib/calendar/dates";
+import { SITE_URL, VILLA_TIMEZONE } from "@/lib/config";
+import { isLang, localePath, type Lang } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getSettings, getVillaBySlug, type PublicVilla } from "@/lib/public-data";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/villa/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLang(lang)) return {};
+  const villa = await getVillaBySlug(slug).catch(() => null);
+  if (!villa) return { title: getDictionary(lang).meta.notFoundTitle, robots: { index: false } };
+  const description = villa.description[lang] ?? villa.description.id ?? undefined;
+  return {
+    title: villa.name,
+    description: description?.slice(0, 160),
+    alternates: {
+      languages: {
+        id: localePath("id", `/villa/${villa.slug}`),
+        en: localePath("en", `/villa/${villa.slug}`),
+      },
+    },
+  };
+}
+
+// Detail villa (F-03) + kalender & kotak booking (B-01–B-04, B-06).
+// `slug` baru diketahui saat permintaan, jadi seluruh isi ada di dalam Suspense.
+export default function VillaDetailPage({ params, searchParams }: PageProps<"/[lang]/villa/[slug]">) {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" aria-busy />}>
+        <VillaDetail params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function VillaDetail({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/[lang]/villa/[slug]">["params"];
+  searchParams: PageProps<"/[lang]/villa/[slug]">["searchParams"];
+}) {
+  const { lang, slug } = await params;
+  if (!isLang(lang)) notFound();
+  const t = getDictionary(lang);
+  const query = parseStayQuery(await searchParams);
+  await connection();
+  const today = todayIn(VILLA_TIMEZONE);
+
+  let villa: PublicVilla | null;
+  try {
+    villa = await getVillaBySlug(slug);
+  } catch {
+    return (
+      <>
+        <BackLink lang={lang} />
+        <div className="mt-4">
+          <LoadError lang={lang} />
+        </div>
+      </>
+    );
+  }
+  // Villa nonaktif/ tidak ada: 404 (9.5).
+  if (!villa) notFound();
+
+  const settings = await getSettings().catch(() => null);
+  const description = villa.description[lang] ?? villa.description.id;
+  const rules = villa.rules[lang] ?? villa.rules.id;
+  const [cover, ...rest] = villa.photos;
+
+  return (
+    <article className="flex flex-col gap-10">
+      <BackLink lang={lang} />
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{villa.name}</h1>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+          <li className="flex items-center gap-1.5">
+            <Users className="size-4" aria-hidden />
+            {t.common.upToGuests(villa.capacity)}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <BedDouble className="size-4" aria-hidden />
+            {t.common.bedrooms(villa.bedrooms)}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Bath className="size-4" aria-hidden />
+            {t.common.bathrooms(villa.bathrooms)}
+          </li>
+        </ul>
+      </header>
+
+      <section aria-label={t.detail.gallery} className="grid gap-2 sm:grid-cols-4 sm:grid-rows-2">
+        <VillaPhoto
+          photo={cover}
+          fallbackAlt={villa.name}
+          noPhotoLabel={t.common.noPhoto}
+          sizes="(min-width: 640px) 50vw, 100vw"
+          preload
+          className="aspect-[4/3] w-full rounded-xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:h-full sm:min-h-80"
+        />
+        {rest.slice(0, 4).map((photo, i) => (
+          <VillaPhoto
+            key={photo.url}
+            photo={photo}
+            fallbackAlt={`${villa.name} ${i + 2}`}
+            noPhotoLabel={t.common.noPhoto}
+            sizes="(min-width: 640px) 25vw, 100vw"
+            className="hidden aspect-[4/3] w-full rounded-xl sm:block"
+          />
+        ))}
+        {rest.length > 0 ? (
+          <div className="flex gap-2 overflow-x-auto sm:hidden">
+            {rest.map((photo, i) => (
+              <VillaPhoto
+                key={photo.url}
+                photo={photo}
+                fallbackAlt={`${villa.name} ${i + 2}`}
+                noPhotoLabel={t.common.noPhoto}
+                sizes="60vw"
+                className="aspect-[4/3] w-3/5 shrink-0 rounded-lg"
+              />
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      <BookingPanel
+        lang={lang}
+        villa={{
+          id: villa.id,
+          slug: villa.slug,
+          name: villa.name,
+          capacity: villa.capacity,
+          basePrice: villa.basePrice,
+          weekendPrice: villa.weekendPrice,
+          minNights: villa.minNights,
+          rates: villa.rates,
+        }}
+        settings={
+          settings
+            ? {
+                siteName: settings.siteName,
+                whatsappNumber: settings.whatsappNumber,
+                template: settings.templates[lang],
+              }
+            : null
+        }
+        siteUrl={SITE_URL}
+        today={today}
+        initial={query}
+      />
+
+      <div className="grid gap-10 lg:grid-cols-2">
+        {description ? (
+          <section aria-labelledby="tentang">
+            <h2 id="tentang" className="text-xl font-semibold">
+              {t.detail.about}
+            </h2>
+            <Paragraphs text={description} />
+          </section>
+        ) : null}
+
+        {villa.amenities.length > 0 ? (
+          <section aria-labelledby="fasilitas">
+            <h2 id="fasilitas" className="text-xl font-semibold">
+              {t.detail.amenities}
+            </h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {villa.amenities.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {rules ? (
+          <section aria-labelledby="aturan">
+            <h2 id="aturan" className="text-xl font-semibold">
+              {t.detail.rules}
+            </h2>
+            <Paragraphs text={rules} />
+          </section>
+        ) : null}
+
+        {villa.mapsUrl ? (
+          <section aria-labelledby="lokasi">
+            <h2 id="lokasi" className="text-xl font-semibold">
+              {t.detail.location}
+            </h2>
+            <a
+              href={villa.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-medium hover:bg-accent"
+            >
+              <MapPin className="size-4" aria-hidden />
+              {t.detail.openMaps}
+            </a>
+          </section>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function BackLink({ lang }: { lang: Lang }) {
+  return (
+    <Link
+      href={localePath(lang, "/villa")}
+      className="-mb-6 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeft className="size-4" aria-hidden />
+      {getDictionary(lang).detail.backToList}
+    </Link>
+  );
+}
+
+function Paragraphs({ text }: { text: string }) {
+  return (
+    <div className="mt-3 flex flex-col gap-3 leading-relaxed text-foreground/90">
+      {text
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p, i) => (
+          <p key={i} className="whitespace-pre-line">
+            {p}
+          </p>
+        ))}
+    </div>
+  );
+}
