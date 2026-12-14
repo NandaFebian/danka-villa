@@ -254,6 +254,32 @@ export type Database = {
     Functions: {
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean };
+      set_availability: {
+        Args: {
+          p_villa_id: string;
+          p_dates: string[];
+          p_status: CalendarStatus;
+          p_note?: string | null;
+          p_source?: BookingSource | null;
+          p_force?: boolean;
+        };
+        // Keadaan lama per tanggal: [{date, status, note, source}]
+        Returns: Json;
+      };
+      restore_availability: {
+        Args: { p_villa_id: string; p_changes: Json };
+        Returns: undefined;
+      };
+      get_availability_notes: {
+        Args: { p_villa_id: string; p_from: string; p_to: string };
+        Returns: {
+          date: string;
+          note: string | null;
+          source: BookingSource | null;
+          updated_at: string;
+          updated_by_name: string | null;
+        }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

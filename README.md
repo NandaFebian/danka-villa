@@ -2,7 +2,7 @@
 
 Website promosi & booking villa: kalender ketersediaan publik, tombol booking ke WhatsApp, dan dashboard sederhana untuk owner & pegawai. Spesifikasi lengkap ada di PRD v3; keputusan teknis dicatat di [`DECISIONS.md`](./DECISIONS.md).
 
-**Status:** Milestone 2 (login, peran, proteksi halaman, RLS) selesai. Layar ubah status tanggal (M3), halaman publik (M4), dan isi menu owner (M5) belum dikerjakan.
+**Status:** Milestone 3 (layar ubah status tanggal untuk pegawai) selesai. Halaman publik (M4) dan isi menu owner (M5) belum dikerjakan.
 
 ## Teknologi
 
@@ -71,14 +71,31 @@ Buka http://localhost:3000. Dashboard ada di http://localhost:3000/dashboard (lo
 - Database: hak per peran sesuai PRD 9.4 di `supabase/migrations/20261214000200_rls_policies.sql`. Tabel kalender, catatan, log, dan klik WhatsApp tidak bisa ditulis langsung; nanti hanya lewat RPC.
 - Menonaktifkan pegawai: `setStaffActive()` di `src/lib/auth/staff-accounts.ts` (set `is_active = false` lalu ban lewat Admin API). Tombolnya dibuat di menu owner (M5).
 
+## Layar ubah status (M3)
+
+`/dashboard` (owner & pegawai), satu layar, bahasa Indonesia:
+
+1. Pilih villa dari baris kartu di atas.
+2. Ketuk tanggal awal lalu tanggal akhir (atau satu tanggal saja; ketuk dua kali = satu tanggal). Yang dipilih adalah **malam**, inklusif kedua ujung.
+3. Tekan **Tersedia**, **Sudah Dipesan**, atau **Tidak Tersedia** → konfirmasi singkat → tersimpan. Toast "Tersimpan" menampilkan tombol **Batalkan** selama 8 detik.
+
+- Catatan (mis. nama tamu) diisi di panel bawah; sumber booking (Website/WA · OTA · Lainnya) dipilih di konfirmasi saat Sudah Dipesan. Keduanya tidak wajib.
+- Tanggal yang sudah Sudah Dipesan memunculkan konfirmasi kedua berwarna merah sebelum ditimpa.
+- Ketuk tanggal bertitik putih untuk melihat catatan, sumber, dan siapa yang terakhir mengubah.
+- Batas kalender: awal bulan lalu sampai akhir bulan ke-24 ke depan (zona waktu `VILLA_TIMEZONE`).
+- Database: RPC `set_availability`, `restore_availability`, dan `get_availability_notes` di `supabase/migrations/20261214000300_availability_rpc.sql`. Setiap perubahan status tercatat di `availability_log` (`action` = `set` atau `undo`).
+
 ## Tes
 
 ```bash
-npm test          # unit test (Vitest): aturan akses halaman, nonaktifkan pegawai
-npm run test:db   # tes hak akses database (pgTAP), butuh Supabase lokal berjalan
+npm test          # unit & tes layar (Vitest): aturan akses, tanggal, teks, alur layar pegawai
+npm run test:db   # tes database (pgTAP): RLS + RPC kalender, butuh Supabase lokal berjalan
+npm run test:e2e  # end-to-end (Playwright), lihat di bawah
 ```
 
 `npm run test:db` menjalankan `supabase/tests/database/*.test.sql`. Data uji dibuat di dalam transaksi dan dibatalkan, jadi aman diulang.
+
+`npm run test:e2e` butuh Supabase lokal yang sudah di-`db:reset`, akun contoh dari `npm run seed:users`, dan `SEED_USER_PASSWORD` di `.env.local`. Sekali saja, pasang browsernya: `npx playwright install chromium`. Tes menyalakan `npm run dev` sendiri (atau pakai server yang sudah jalan di `E2E_BASE_URL`) dan berjalan di layar selebar 360px.
 
 ## Data contoh
 
@@ -99,8 +116,9 @@ Data contoh hanya untuk pengembangan. Jangan jalankan `seed:users` di project pr
 | `npm run build` / `npm start` | Build & jalankan versi produksi |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek TypeScript |
-| `npm test` | Unit test (Vitest) |
-| `npm run test:db` | Tes RLS database (pgTAP, butuh Supabase lokal) |
+| `npm test` | Unit & tes layar (Vitest) |
+| `npm run test:db` | Tes database: RLS & RPC (pgTAP, butuh Supabase lokal) |
+| `npm run test:e2e` | Tes end-to-end (Playwright, butuh Supabase lokal + akun contoh) |
 | `npm run db:start` / `db:stop` | Menyalakan / mematikan Supabase lokal |
 | `npm run db:reset` | Hapus database lokal, jalankan ulang migrasi + seed |
 | `npm run db:types` | Generate tipe dari database lokal ke `src/types/database.generated.ts` |
@@ -113,16 +131,19 @@ src/
   app/                  halaman (App Router)
   app/dashboard/        login, layar pegawai, (app)/(owner)/ = halaman khusus owner
   components/ui/        komponen shadcn/ui
+  components/dashboard/ layar ubah status (kartu villa, kalender, panel tombol, konfirmasi)
   lib/auth/             aturan akses, sesi, nonaktifkan pegawai
+  lib/calendar/         tanggal & batas kalender, pilihan rentang, teks Indonesia, akses RPC kalender
   lib/config.ts         VILLA_TIMEZONE, SITE_URL
   lib/supabase/         klien Supabase: client.ts (browser), server.ts (server, ikut RLS), admin.ts (service role, server saja), proxy.ts (sesi di proxy)
   proxy.ts              proteksi /dashboard
   types/database.ts     tipe tabel Supabase
 supabase/
   migrations/           semua perubahan database (SQL)
-  tests/database/       tes RLS (pgTAP)
+  tests/database/       tes RLS & RPC kalender (pgTAP)
   seed.sql              data contoh (villa, tarif musiman, pengaturan)
 scripts/seed-users.mjs  pembuat akun contoh
+e2e/                    tes end-to-end (Playwright)
 ```
 
 ## Aturan

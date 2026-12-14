@@ -2,6 +2,23 @@
 
 Catatan keputusan yang tidak tertulis eksplisit di PRD v3 (aturan 9.1). Terbaru di atas.
 
+## M3 — Dashboard pegawai & RPC ubah status (14 Des 2026)
+
+1. **Konfirmasi kedua berlaku untuk semua status tujuan.** 9.5 menyebut `ALREADY_BOOKED` saat `p_status = 'booked'`; 4.4 dan kriteria M3 ("menimpa booking butuh konfirmasi kedua") meminta peringatan setiap kali tanggal Sudah Dipesan akan diganti. `set_availability` memunculkan `ALREADY_BOOKED` jika ada tanggal `booked` di pilihan dan `p_force = false`, apa pun status tujuannya (termasuk mengubah ke Tersedia, yang menghapus booking). Kasus di 9.5 tetap tercakup.
+2. **Kode error RPC** dikirim sebagai `message` (mis. `ALREADY_BOOKED`, `NOT_STAFF`, `DATE_OUT_OF_RANGE`); untuk `ALREADY_BOOKED`, `detail` berisi JSON array tanggal. Daftar lengkap di kepala migrasi `20261214000300`.
+3. **Sumber booking hanya untuk Sudah Dipesan.** Sumber yang dikirim untuk status lain diabaikan. Mengubah tanggal ke Tidak Tersedia menghapus sumbernya tetapi mempertahankan catatan. Tersedia menghapus baris beserta catatan (9.3).
+4. **Catatan & sumber:** jika salah satu diisi, keduanya ditulis ulang apa adanya untuk semua tanggal terpilih; jika keduanya kosong, catatan lama tetap. Saat satu tanggal bercatatan diketuk, kolom catatan terisi catatan lamanya supaya tidak terhapus tanpa sengaja. Catatan maksimal 500 karakter; satu panggilan maksimal 800 tanggal.
+5. **Letak isian:** kolom catatan ada di panel bawah (9.6). Pilihan sumber muncul di dialog konfirmasi ketika tombol Sudah Dipesan ditekan, supaya benar-benar hanya tampil saat Sudah Dipesan dan panel tetap ringkas.
+6. **Batas tanggal dashboard:** awal bulan lalu sampai akhir bulan ke-24 setelah bulan ini, dihitung di `VILLA_TIMEZONE` (`lib/calendar/dates.ts`). Database tidak tahu env itu, jadi `dashboard_date_in_range()` memakai tanggal UTC dengan kelonggaran satu hari di kedua sisi sebagai pagar pengaman.
+7. **Satu perubahan per villa pada satu waktu:** RPC mengambil `pg_advisory_xact_lock` per villa sehingga dua pegawai yang menyimpan bersamaan tidak saling menimpa tanpa peringatan `ALREADY_BOOKED`.
+8. **Nama pengubah terakhir lewat RPC `get_availability_notes`.** Pegawai hanya boleh membaca profilnya sendiri (9.4), padahal 9.6 meminta nama yang terakhir mengubah. Fungsi `security definer` ini (khusus pegawai/owner aktif) hanya mengembalikan catatan, sumber, waktu, dan nama.
+9. **Batalkan:** `restore_availability` selalu mengembalikan tanggal ke keadaan yang dikirim, walaupun ada perubahan lain di antara simpan dan Batalkan (jendelanya hanya 8 detik). `updated_by` catatan menjadi orang yang menekan Batalkan. Log `undo` hanya untuk tanggal yang statusnya benar-benar berubah. Jika Batalkan gagal, tombolnya tetap ada sampai berhasil atau ditutup.
+10. **Data dashboard dibaca langsung dari browser** (supabase-js, tunduk RLS) dan ditulis hanya lewat RPC. Kalender diambil ulang setelah simpan/Batalkan, saat tab kembali aktif, dan saat sinyal kembali. Realtime belum dipakai di dashboard (dipakai halaman publik di M4).
+11. **Villa nonaktif tetap muncul di dashboard** (setelah villa aktif, dengan label "Belum tampil di website") supaya owner bisa mengisi kalender sebelum villa ditampilkan.
+12. **Foto villa:** path di `villa_photos` dianggap relatif ke bucket Storage `villa-photos` (`lib/villa-photos.ts`). Bucket & policy-nya dibuat bersama upload foto di M5; sampai itu kartu villa memakai placeholder.
+13. **Kalender dimulai hari Senin.** Panel tombol menempel di bawah layar (sticky) saat ada pilihan; tombol status setinggi minimal 64px.
+14. **Tes:** tes layar memakai Vitest + jsdom + Testing Library dengan API palsu di memori (`staff-calendar.test.tsx`). Playwright dipasang dengan uji E2E Batalkan dan lebar 360px di `e2e/`; menjalankannya butuh Supabase lokal, akun contoh, dan browser Playwright (lihat README).
+
 ## M2 — Login, peran, proteksi route, RLS (14 Des 2026)
 
 1. **Proteksi halaman memakai `src/proxy.ts`.** Next.js 16 mengganti nama *middleware* menjadi *proxy*; fungsinya sama. Matcher hanya `/dashboard/:path*`, jadi halaman publik tidak pernah memanggil Supabase Auth dan tamu tidak pernah diarahkan ke login.
