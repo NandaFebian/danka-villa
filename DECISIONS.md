@@ -4,9 +4,9 @@ Catatan keputusan yang tidak tertulis eksplisit di PRD v3 (aturan 9.1). Terbaru 
 
 ## M1 — Setup project (14 Des 2026)
 
-### Pertanyaan terbuka
+### Pertanyaan terjawab
 
-- **Zona waktu villa belum pasti.** PRD memakai default `Asia/Jakarta` (WIB). Lokasi villa belum dikonfirmasi; jika villa ada di wilayah WITA (mis. Bali, NTB, Sulawesi), nilainya seharusnya `Asia/Makassar`. Untuk sekarang tetap `Asia/Jakarta` sesuai PRD, dan bisa diganti tanpa ubah kode lewat env `VILLA_TIMEZONE` (`src/lib/config.ts`). **Perlu dijawab owner sebelum M4** (kalender publik & "hari ini").
+- **Zona waktu villa: WITA (`Asia/Makassar`).** Dikonfirmasi owner pada 14 Des 2026. PRD memakai default `Asia/Jakarta` (WIB); default di kode (`src/lib/config.ts`) dan `.env.example` sudah diganti ke `Asia/Makassar`. Tetap bisa diubah lewat env `VILLA_TIMEZONE`.
 
 ### Keputusan
 
