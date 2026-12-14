@@ -19,7 +19,10 @@ export default function GlobalNotFound() {
         <p className="text-muted-foreground" lang="en">
           Page not found
         </p>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/id/villa" className="rounded-md border px-4 py-2 hover:bg-accent">
+            Lihat semua villa
+          </Link>
           <Link href="/id" className="rounded-md border px-4 py-2 hover:bg-accent">
             Beranda
           </Link>

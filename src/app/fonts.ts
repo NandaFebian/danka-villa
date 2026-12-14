@@ -6,9 +6,12 @@ export const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Belum dipakai di halaman mana pun: tidak di-preload supaya halaman publik
+// tidak mengunduh file font yang tidak perlu (performa M6).
 export const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const fontClassName = `${geistSans.variable} ${geistMono.variable}`;

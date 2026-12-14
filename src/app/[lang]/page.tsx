@@ -1,9 +1,11 @@
 import { CalendarCheck, MessageCircle, UserRoundX, Star } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ComingSoon } from "@/components/public/coming-soon";
+import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
 import { Markdown } from "@/components/public/markdown";
 import { VillaCard } from "@/components/public/villa-card";
@@ -11,13 +13,27 @@ import { getFaq, getLocation, getReviews } from "@/lib/content";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatShortDate } from "@/lib/i18n/format";
+import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { getSettings, listVillas } from "@/lib/public-data";
+import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/seo";
 
 // Beranda (F-01, 9.2): hero, keunggulan, villa unggulan, lokasi, ulasan,
 // FAQ singkat. Tombol WA mengambang ada di layout.
 
 const FEATURED_COUNT = 3;
 const WHY_ICONS = [CalendarCheck, MessageCircle, UserRoundX];
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  // Judul & deskripsi default dari layout; di sini canonical, hreflang, Open Graph.
+  return publicPageMetadata({
+    lang,
+    path: "/",
+    siteName: SITE_NAME,
+    description: getDictionary(lang).meta.homeDescription,
+  });
+}
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -76,7 +92,41 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <LocationSection lang={lang} />
       <ReviewsSection lang={lang} />
       <FaqPreview lang={lang} />
+      <Suspense fallback={null}>
+        <BusinessStructuredData lang={lang} />
+      </Suspense>
     </>
+  );
+}
+
+/** JSON-LD `LodgingBusiness` untuk usaha villa (SEO, M6). */
+async function BusinessStructuredData({ lang }: { lang: Lang }) {
+  const [villas, settings] = await Promise.all([
+    listVillas().catch(() => []),
+    getSettings().catch(() => null),
+  ]);
+  const location = getLocation(lang);
+  return (
+    <JsonLd
+      data={businessJsonLd({
+        siteUrl: SITE_URL,
+        lang,
+        name: SITE_NAME,
+        description: getDictionary(lang).meta.homeDescription,
+        address: location.address || undefined,
+        telephone: internationalPhone(settings?.whatsappNumber),
+        mapsUrl: location.mapsQuery
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.mapsQuery)}`
+          : null,
+        villas: villas.map((v) => ({
+          slug: v.slug,
+          name: v.name,
+          basePrice: v.basePrice,
+          weekendPrice: v.weekendPrice,
+          photoUrls: v.photos.map((p) => p.url),
+        })),
+      })}
+    />
   );
 }
 

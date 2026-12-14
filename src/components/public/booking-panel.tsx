@@ -9,15 +9,10 @@ import type { Lang } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { formatFullDate, formatRelativeTime, formatRupiah } from "@/lib/i18n/format";
 import { estimatePrice, type BreakdownLine, type PricingRate } from "@/lib/pricing";
-import {
-  createSupabaseCalendarApi,
-  logWaClick,
-  type LiveState,
-  type PublicCalendarApi,
-  type StatusMap,
-} from "@/lib/public-calendar";
+import type { LiveState, PublicCalendarApi, StatusMap } from "@/lib/public-calendar";
 import { canTap, EMPTY_SELECTION, tapDate, type StaySelection } from "@/lib/stay-selection";
 import { cn } from "@/lib/utils";
+import { logWaClick } from "@/lib/wa-click";
 import { bookingMessage, inquiryMessage, villaUrl, waLink } from "@/lib/whatsapp";
 import { AvailabilityCalendar } from "./availability-calendar";
 import { WaLink } from "./wa-link";
@@ -70,8 +65,17 @@ export function BookingPanel({
 }) {
   const t = getDictionary(lang);
   const bounds = useMemo(() => publicBounds(today), [today]);
-  const apiRef = useRef<PublicCalendarApi | null>(apiProp ?? null);
-  const getApi = useCallback(() => (apiRef.current ??= createSupabaseCalendarApi()), []);
+  // supabase-js (± puluhan KB) dimuat setelah halaman tampil, bukan di
+  // JavaScript awal, supaya halaman villa cepat interaktif di HP (PRD 6).
+  const apiRef = useRef<Promise<PublicCalendarApi> | null>(apiProp ? Promise.resolve(apiProp) : null);
+  const getApi = useCallback(
+    () =>
+      (apiRef.current ??= Promise.all([
+        import("@/lib/public-calendar"),
+        import("@/lib/supabase/public"),
+      ]).then(([calendar, client]) => calendar.createSupabaseCalendarApi(client.createPublicClient()))),
+    [],
+  );
 
   const [statuses, setStatuses] = useState<StatusMap>({});
   const [loaded, setLoaded] = useState(false);
@@ -123,13 +127,22 @@ export function BookingPanel({
 
   // Realtime: perubahan dari dashboard langsung masuk tanpa reload (9.5).
   useEffect(() => {
-    let api: PublicCalendarApi;
-    try {
-      api = getApi();
-    } catch {
-      return; // Tanpa konfigurasi: polling cadangan + pesan "coba lagi".
-    }
-    return api.subscribe(
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    getApi().then(
+      (api) => {
+        if (cancelled) return;
+        stop = subscribe(api);
+      },
+      () => {}, // Tanpa konfigurasi: polling cadangan + pesan "coba lagi".
+    );
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+
+    function subscribe(api: PublicCalendarApi) {
+      return api.subscribe(
       villa.id,
       (change) => {
         setStatuses((prev) => {
@@ -149,7 +162,8 @@ export function BookingPanel({
         // Tersambung (ulang): ambil ulang agar perubahan yang terlewat ikut masuk.
         if (state === "live") reload();
       },
-    );
+      );
+    }
   }, [getApi, villa.id, reload]);
 
   // Cadangan: jika Realtime belum/tidak tersambung, ambil ulang berkala.

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { connection } from "next/server";
+import { cache } from "react";
 
 import type { IsoDate } from "@/lib/calendar/dates";
 import type { Lang } from "@/lib/i18n/config";
@@ -145,19 +146,20 @@ export function safeHttpUrl(value: string | null): string | null {
   }
 }
 
+// `cache` (React) menyatukan pemanggilan yang sama dalam satu permintaan,
+// mis. generateMetadata + halaman + JSON-LD, jadi Supabase cukup ditanya sekali.
+
 /** Semua villa aktif, urut `sort_order` lalu nama. */
-export function listVillas(): Promise<PublicVilla[]> {
-  return loadVillas();
-}
+export const listVillas = cache((): Promise<PublicVilla[]> => loadVillas());
 
 /** Villa aktif dengan slug ini, atau null (villa nonaktif = 404, 9.5). */
-export async function getVillaBySlug(slug: string): Promise<PublicVilla | null> {
+export const getVillaBySlug = cache(async (slug: string): Promise<PublicVilla | null> => {
   const [villa] = await loadVillas({ slug });
   return villa ?? null;
-}
+});
 
 /** Pengaturan situs; null jika baris pengaturan belum ada. */
-export async function getSettings(): Promise<PublicSettings | null> {
+export const getSettings = cache(async (): Promise<PublicSettings | null> => {
   await connection();
   const supabase = createPublicClient();
   const { data, error } = await supabase
@@ -172,7 +174,7 @@ export async function getSettings(): Promise<PublicSettings | null> {
     whatsappNumber: isValidWhatsappNumber(data.whatsapp_number) ? data.whatsapp_number : null,
     templates: { id: data.template_id, en: data.template_en },
   };
-}
+});
 
 /**
  * Status tidak-Tersedia per villa untuk malam [from, to). Dipakai filter
@@ -200,4 +202,17 @@ export async function availabilityForVillas(
     (result[row.villa_id] ??= {})[row.date] = row.status;
   }
   return result;
+}
+
+/** Villa aktif untuk sitemap.xml: slug + waktu terakhir diubah. */
+export async function listVillaSitemapEntries(): Promise<{ slug: string; updatedAt: string }[]> {
+  await connection();
+  const { data, error } = await createPublicClient()
+    .from("villas")
+    .select("slug, updated_at")
+    .eq("is_active", true)
+    .order("sort_order")
+    .order("name");
+  if (error) throw new PublicDataError("villa", error);
+  return (data ?? []).map((v) => ({ slug: v.slug, updatedAt: v.updated_at }));
 }

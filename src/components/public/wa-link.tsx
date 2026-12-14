@@ -3,7 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import type { Lang } from "@/lib/i18n/config";
-import { logWaClick } from "@/lib/public-calendar";
+import { logWaClick } from "@/lib/wa-click";
 
 /**
  * Link `wa.me` yang mencatat klik (B-04) tanpa menunggu: catatan dikirim

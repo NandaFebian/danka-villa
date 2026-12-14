@@ -2,6 +2,21 @@
 
 Catatan keputusan yang tidak tertulis eksplisit di PRD v3 (aturan 9.1). Terbaru di atas.
 
+## M6 — SEO, performa, aksesibilitas, pembersih terjadwal, persiapan deploy (14 Des 2026)
+
+1. **404 sungguhan untuk villa yang tidak ada/nonaktif.** Dengan Cache Components, `notFound()` di dalam konten yang dialirkan hanya menghasilkan "soft 404" (status 200 + noindex), catatan M4 #12. Proxy kini mengecek slug `/{lang}/villa/{slug}` ke Supabase (REST, anon key, hanya villa aktif, batas waktu 1,5 detik) dan me-rewrite ke path tanpa route sehingga `global-not-found` dirender dengan status 404. `NextResponse.rewrite(..., { status: 404 })` dicoba dan tidak mengubah status. Jika cek gagal (jaringan, env kosong), halaman tetap dirender seperti biasa, jadi gangguan tidak membuat villa tampak hilang. Biayanya satu query kecil per buka halaman villa.
+2. **Sitemap dinamis** (`app/sitemap.ts`) dari villa aktif, bukan statis, karena owner menambah villa tanpa deploy. Jika database gagal, sitemap tetap berisi halaman statis.
+3. **JSON-LD:** beranda = `LodgingBusiness` usaha dengan `containsPlace` (villa) dan `priceRange`; detail = `LodgingBusiness` per villa (`numberOfRooms`, `amenityFeature`). Tidak memakai `aggregateRating` dari ulasan di file konten, karena Google menganggap rating yang ditulis sendiri sebagai spam. Telepon = nomor WhatsApp di Pengaturan. Teks di-escape agar tidak bisa menutup tag `<script>`.
+4. **`x-default` hreflang mengarah ke `/id`** (bahasa default, PRD 9.2).
+5. **Performa:** supabase-js tidak lagi ada di bundle awal halaman publik; dimuat lazy oleh kotak booking (detail villa) untuk Realtime. Catat klik WA memakai `fetch` biasa (`lib/wa-click.ts`). Bacaan data publik dibungkus `React.cache` supaya metadata dan halaman tidak query dua kali. Font Geist Mono tidak di-preload (tidak dipakai di halaman publik).
+6. **Lighthouse dan Playwright tidak bisa dijalankan di lingkungan pengembangan ini** (browser tidak bisa diunduh). Skor Lighthouse ≥ 90 dicek setelah deploy lewat PageSpeed Insights (daftar di `docs/DEPLOY.md`). Spek E2E nomor 3 dan 5 ditambahkan tetapi belum dijalankan.
+7. **`pg_cron`:** job `purge-old-notes` tanggal 1 tiap bulan pukul 03:00 UTC (11:00 WITA), dibuat ulang dengan aman jika migrasi dijalankan lagi.
+8. **Perbaikan keamanan:** `purge_old_notes()` ternyata masih bisa dipanggil `anon`/`authenticated` karena default privileges Supabase memberi EXECUTE ke dua peran itu; `revoke ... from public` di M1 tidak cukup. Migrasi `20261214000600` mencabutnya, dan tesnya ditambahkan. Fungsi lain yang bisa dipanggil anon hanya yang memang publik (`log_wa_click`, `get_villa_last_updated`) dan helper peran.
+9. **Pendaftaran akun dimatikan** (`enable_signup: false` di `supabase/config.jsonc`, dan di dashboard Supabase produksi). Akun dibuat owner lewat Admin API; owner pertama dibuat manual saat deploy.
+10. **Header keamanan dasar** (`nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`). Belum memakai Content-Security-Policy karena butuh nonce untuk skrip Next.js dan bisa mematikan peta & Realtime jika salah; bisa ditambah nanti.
+11. **Region Vercel `sin1`** (Singapura) lewat `vercel.json`, dekat dengan Supabase Singapura dan tamu di Indonesia.
+12. **Deploy produksi tidak dilakukan dari repo ini.** Langkahnya, daftar env, dan UAT ada di `docs/DEPLOY.md`; akun Vercel/Supabase dan pembayaran paket dipegang owner.
+
 ## M5 — Menu owner (14 Des 2026)
 
 1. **Tanpa paket npm baru.** Validasi form ditulis sendiri (`lib/owner/*`) dan dijalankan di Server Action; kompres foto memakai canvas bawaan browser.

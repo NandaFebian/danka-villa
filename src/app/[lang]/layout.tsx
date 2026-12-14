@@ -27,6 +27,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(SITE_URL),
     title: { default: `${SITE_NAME} · ${t.meta.homeTitle}`, template: `%s · ${SITE_NAME}` },
     description: t.meta.homeDescription,
+    applicationName: SITE_NAME,
+    // Nomor di teks tidak otomatis jadi link telepon (kontak lewat WhatsApp).
+    formatDetection: { telephone: false },
   };
 }
 
@@ -37,8 +40,16 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={HTML_LANG[lang]} className={`${fontClassName} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <a
+          href="#konten"
+          className="sr-only rounded-md bg-background px-4 py-3 font-medium shadow focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+        >
+          {getDictionary(lang).nav.skipToContent}
+        </a>
         <SiteHeader lang={lang} />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main id="konten" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </main>
         <SiteFooter lang={lang} />
         <Suspense fallback={null}>
           <FloatingWhatsapp lang={lang} />

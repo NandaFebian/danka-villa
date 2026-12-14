@@ -3,12 +3,22 @@ import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/public/markdown";
 import { getPrivacy } from "@/lib/content";
+import { SITE_NAME } from "@/lib/config";
 import { isLang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { publicPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/privasi">): Promise<Metadata> {
   const { lang } = await params;
-  return isLang(lang) ? { title: getDictionary(lang).meta.privacyTitle } : {};
+  if (!isLang(lang)) return {};
+  const t = getDictionary(lang);
+  return publicPageMetadata({
+    lang,
+    path: "/privasi",
+    siteName: SITE_NAME,
+    title: t.meta.privacyTitle,
+    description: t.meta.privacyDescription,
+  });
 }
 
 // Kebijakan privasi (PRD 6, UU PDP) dari content/privacy.{id,en}.md.

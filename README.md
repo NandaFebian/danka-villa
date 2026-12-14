@@ -2,7 +2,7 @@
 
 Website promosi & booking villa: kalender ketersediaan publik, tombol booking ke WhatsApp, dan dashboard sederhana untuk owner & pegawai. Spesifikasi lengkap ada di PRD v3; keputusan teknis dicatat di [`DECISIONS.md`](./DECISIONS.md).
 
-**Status:** Milestone 5 (menu owner: villa & foto, tarif, pengaturan WhatsApp, pegawai, riwayat, ringkasan) selesai. Berikutnya M6 (SEO, performa, deploy).
+**Status:** Milestone 6 (SEO, performa, aksesibilitas, pembersih catatan terjadwal, tes) selesai di kode. Tinggal deploy produksi oleh pemilik akun: ikuti [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ## Teknologi
 
@@ -54,6 +54,8 @@ npm run seed:users    # membuat 1 owner + 2 pegawai
    npx supabase db push --include-seed
    ```
 3. Buat akun contoh: `npm run seed:users`.
+
+Untuk **produksi** jangan pakai seed dan akun contoh; ikuti [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ### Menjalankan website
 
@@ -120,17 +122,29 @@ Hanya owner; bahasa Indonesia; ramah HP 360px (kartu, bukan tabel).
 - Jika nomor WhatsApp belum diisi, owner melihat peringatan di atas setiap halaman dashboard.
 - Database: migrasi `supabase/migrations/20261214000500_owner_menu.sql` (bucket & policy Storage, RPC ringkasan). Villa tidak bisa dihapus dari dashboard, hanya disembunyikan.
 
+## SEO, performa & aksesibilitas (M6)
+
+- **Metadata per halaman:** judul, deskripsi, canonical, `hreflang` id/en (+ `x-default` ke id), Open Graph & Twitter (foto villa untuk pratinjau link). Helper di `src/lib/seo.ts`.
+- **`/sitemap.xml`** (dinamis: halaman statis + villa aktif, dua bahasa) dan **`/robots.txt`** (dashboard tidak diindeks). Domain diambil dari `NEXT_PUBLIC_SITE_URL`.
+- **JSON-LD `LodgingBusiness`** di beranda (usaha + daftar villa + rentang harga) dan di setiap halaman villa (kamar, fasilitas, foto, telepon WhatsApp). Tanpa rating buatan.
+- **404 sungguhan** untuk villa yang tidak ada atau dinonaktifkan: proxy mengecek slug ke Supabase sebelum halaman dirender (`src/lib/villa-route-check.ts`).
+- **Lebih ringan:** pustaka Supabase di browser hanya dimuat di halaman detail villa (untuk kalender real-time), data halaman dibaca sekali per request, font mono tidak dimuat lebih dulu.
+- **Aksesibilitas:** tautan "Langsung ke isi halaman" untuk keyboard, landmark `main`/`nav` berlabel, teks alternatif foto.
+- **Header keamanan dasar** di `next.config.ts`; fungsi server di Singapura (`vercel.json`).
+- **Pembersih catatan:** `pg_cron` menjalankan `purge_old_notes()` tanggal 1 tiap bulan pukul 03:00 UTC (migrasi `20261214000600`). Catatan lebih dari 12 bulan dikosongkan.
+- **Deploy & UAT:** [`docs/DEPLOY.md`](./docs/DEPLOY.md).
+
 ## Tes
 
 ```bash
-npm test          # unit & tes layar (Vitest): aturan akses, tanggal, harga, pesan WhatsApp, layar pegawai, kotak booking, form & kompres foto menu owner
-npm run test:db   # tes database (pgTAP): RLS + RPC kalender + RPC publik + menu owner (Storage, ringkasan), butuh Supabase lokal berjalan
+npm test          # unit & tes layar (Vitest): aturan akses, tanggal, harga, pesan WhatsApp, layar pegawai, kotak booking, form & kompres foto menu owner, SEO & sitemap, cek 404 villa
+npm run test:db   # tes database (pgTAP): RLS + RPC kalender + RPC publik + menu owner (Storage, ringkasan) + jadwal pembersih catatan, butuh Supabase lokal berjalan
 npm run test:e2e  # end-to-end (Playwright), lihat di bawah
 ```
 
 `npm run test:db` menjalankan `supabase/tests/database/*.test.sql`. Data uji dibuat di dalam transaksi dan dibatalkan, jadi aman diulang.
 
-`npm run test:e2e` butuh Supabase lokal yang sudah di-`db:reset`, akun contoh dari `npm run seed:users`, dan `SEED_USER_PASSWORD` di `.env.local`. Sekali saja, pasang browsernya: `npx playwright install chromium`. Uji E2E menu owner (`e2e/owner-villa.spec.ts`) membuat villa baru di database lokal setiap kali dijalankan. Tes menyalakan `npm run dev` sendiri (atau pakai server yang sudah jalan di `E2E_BASE_URL`) dan berjalan di layar selebar 360px.
+`npm run test:e2e` butuh Supabase lokal yang sudah di-`db:reset`, akun contoh dari `npm run seed:users`, dan `SEED_USER_PASSWORD` di `.env.local`. Sekali saja, pasang browsernya: `npx playwright install chromium`. Uji E2E menu owner (`e2e/owner-villa.spec.ts`) membuat villa baru di database lokal setiap kali dijalankan. Skenario E2E PRD 9.7: `public-booking` (1, 2 & real-time), `dashboard-batalkan` (4), `staff-access` (3), `public-pages` (5, plus 404, sitemap & robots). Tes menyalakan `npm run dev` sendiri (atau pakai server yang sudah jalan di `E2E_BASE_URL`) dan berjalan di layar selebar 360px.
 
 ## Data contoh
 
@@ -175,17 +189,21 @@ src/
   lib/config.ts         VILLA_TIMEZONE, SITE_URL, SITE_NAME
   lib/i18n/             bahasa (id/en), teks, format tanggal & Rupiah
   lib/pricing.ts        estimasi harga; lib/booking.ts validasi; lib/whatsapp.ts pesan & link WA
-  lib/public-data.ts    data halaman publik (anon); lib/public-calendar.ts Realtime & catat klik WA
+  lib/public-data.ts    data halaman publik (anon); lib/public-calendar.ts Realtime; lib/wa-click.ts catat klik WA
+  lib/seo.ts            metadata, JSON-LD, sitemap; lib/villa-route-check.ts cek 404 villa di proxy
   lib/supabase/         klien Supabase: client.ts (browser), server.ts (server, ikut RLS), admin.ts (service role, server saja), proxy.ts (sesi di proxy)
-  proxy.ts              proteksi /dashboard
+  proxy.ts              proteksi /dashboard, 404 villa yang tidak ada
+  app/sitemap.ts, app/robots.ts  sitemap.xml & robots.txt
   types/database.ts     tipe tabel Supabase
 supabase/
   migrations/           semua perubahan database (SQL)
-  tests/database/       tes RLS, RPC kalender, RPC publik & menu owner (pgTAP)
+  tests/database/       tes RLS, RPC kalender, RPC publik, menu owner & jadwal pembersih (pgTAP)
   seed.sql              data contoh (villa, tarif musiman, pengaturan)
 content/                FAQ, privasi, ulasan, lokasi (diedit lewat file)
 scripts/seed-users.mjs  pembuat akun contoh
 e2e/                    tes end-to-end (Playwright)
+docs/DEPLOY.md          langkah deploy produksi & daftar UAT
+vercel.json             region fungsi Vercel (Singapura)
 ```
 
 ## Aturan

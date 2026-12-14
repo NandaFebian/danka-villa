@@ -4,9 +4,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isIsoDate, type IsoDate } from "@/lib/calendar/dates";
-import type { Lang } from "@/lib/i18n/config";
-import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
-import { createPublicClient } from "@/lib/supabase/public";
 import type { AvailabilityStatus, Database } from "@/types/database";
 
 export type StatusMap = Record<IsoDate, AvailabilityStatus>;
@@ -52,9 +49,11 @@ export function parseRealtimePayload(
   return isStatus(row.status) ? { date: row.date, status: row.status } : null;
 }
 
-export function createSupabaseCalendarApi(
-  supabase: SupabaseClient<Database> = createPublicClient(),
-): PublicCalendarApi {
+/**
+ * Implementasi Supabase. Klien dibuat oleh pemanggil (kotak booking memuat
+ * supabase-js secara lazy, supaya tidak ikut di JavaScript awal halaman).
+ */
+export function createSupabaseCalendarApi(supabase: SupabaseClient<Database>): PublicCalendarApi {
   return {
     async loadRange(villaId, from, to) {
       const { data, error } = await supabase
@@ -98,27 +97,4 @@ export function createSupabaseCalendarApi(
       };
     },
   };
-}
-
-/**
- * Catat klik tombol WhatsApp lewat RPC `log_wa_click` tanpa menunggu (9.5):
- * `keepalive` agar permintaan tetap terkirim walau halaman berpindah, dan
- * semua error diabaikan supaya WhatsApp tetap terbuka.
- */
-export function logWaClick(villaId: string | null, lang: Lang, hasDates: boolean): void {
-  try {
-    const key = supabaseAnonKey();
-    void fetch(`${supabaseUrl()}/rest/v1/rpc/log_wa_click`, {
-      method: "POST",
-      keepalive: true,
-      headers: {
-        "Content-Type": "application/json",
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({ p_villa_id: villaId, p_lang: lang, p_has_dates: hasDates }),
-    }).catch(() => {});
-  } catch {
-    // Env belum diisi atau fetch tidak tersedia: abaikan, jangan hambat WhatsApp.
-  }
 }

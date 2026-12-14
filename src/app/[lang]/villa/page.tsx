@@ -14,7 +14,7 @@ import {
   validateBooking,
 } from "@/lib/booking";
 import { todayIn, type IsoDate } from "@/lib/calendar/dates";
-import { VILLA_TIMEZONE } from "@/lib/config";
+import { SITE_NAME, VILLA_TIMEZONE } from "@/lib/config";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatRupiah, formatShortDate } from "@/lib/i18n/format";
@@ -25,12 +25,19 @@ import {
   listVillas,
   type PublicVilla,
 } from "@/lib/public-data";
+import { publicPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/villa">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const t = getDictionary(lang);
-  return { title: t.meta.villasTitle, description: t.meta.villasDescription };
+  return publicPageMetadata({
+    lang,
+    path: "/villa",
+    siteName: SITE_NAME,
+    title: t.meta.villasTitle,
+    description: t.meta.villasDescription,
+  });
 }
 
 // Daftar villa aktif (F-02) + filter tanggal & jumlah tamu (B-05).

@@ -6,14 +6,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { BookingPanel } from "@/components/public/booking-panel";
+import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
 import { VillaPhoto } from "@/components/public/villa-photo";
 import { parseStayQuery } from "@/lib/booking";
 import { todayIn } from "@/lib/calendar/dates";
-import { SITE_URL, VILLA_TIMEZONE } from "@/lib/config";
+import { getLocation } from "@/lib/content";
+import { SITE_NAME, SITE_URL, VILLA_TIMEZONE } from "@/lib/config";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getSettings, getVillaBySlug, type PublicVilla } from "@/lib/public-data";
+import { internationalPhone, metaDescription, publicPageMetadata, villaJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -22,17 +25,14 @@ export async function generateMetadata({
   if (!isLang(lang)) return {};
   const villa = await getVillaBySlug(slug).catch(() => null);
   if (!villa) return { title: getDictionary(lang).meta.notFoundTitle, robots: { index: false } };
-  const description = villa.description[lang] ?? villa.description.id ?? undefined;
-  return {
+  return publicPageMetadata({
+    lang,
+    path: `/villa/${villa.slug}`,
+    siteName: SITE_NAME,
     title: villa.name,
-    description: description?.slice(0, 160),
-    alternates: {
-      languages: {
-        id: localePath("id", `/villa/${villa.slug}`),
-        en: localePath("en", `/villa/${villa.slug}`),
-      },
-    },
-  };
+    description: metaDescription(villa.description[lang] ?? villa.description.id),
+    images: villa.photos.map((p) => p.url),
+  });
 }
 
 // Detail villa (F-03) + kalender & kotak booking (B-01–B-04, B-06).
@@ -84,6 +84,26 @@ async function VillaDetail({
 
   return (
     <article className="flex flex-col gap-10">
+      <JsonLd
+        data={villaJsonLd({
+          siteUrl: SITE_URL,
+          lang,
+          siteName: SITE_NAME,
+          villa: {
+            slug: villa.slug,
+            name: villa.name,
+            bedrooms: villa.bedrooms,
+            amenities: villa.amenities,
+            basePrice: villa.basePrice,
+            weekendPrice: villa.weekendPrice,
+            mapsUrl: villa.mapsUrl,
+            photoUrls: villa.photos.map((p) => p.url),
+          },
+          description: metaDescription(description, 500),
+          address: getLocation(lang).address || undefined,
+          telephone: internationalPhone(settings?.whatsappNumber),
+        })}
+      />
       <BackLink lang={lang} />
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{villa.name}</h1>

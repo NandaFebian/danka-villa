@@ -3,12 +3,22 @@ import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/public/markdown";
 import { getFaq } from "@/lib/content";
+import { SITE_NAME } from "@/lib/config";
 import { isLang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { publicPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/faq">): Promise<Metadata> {
   const { lang } = await params;
-  return isLang(lang) ? { title: getDictionary(lang).meta.faqTitle } : {};
+  if (!isLang(lang)) return {};
+  const t = getDictionary(lang);
+  return publicPageMetadata({
+    lang,
+    path: "/faq",
+    siteName: SITE_NAME,
+    title: t.meta.faqTitle,
+    description: t.meta.faqDescription,
+  });
 }
 
 // FAQ & kebijakan (F-07) dari content/faq.{id,en}.md.

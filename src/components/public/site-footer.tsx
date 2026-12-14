@@ -13,7 +13,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <span className="font-semibold text-foreground">{SITE_NAME}</span>
           <span>{t.footer.tagline}</span>
         </div>
-        <nav className="flex flex-wrap gap-x-4 gap-y-2">
+        <nav aria-label={t.nav.footerMenu} className="flex flex-wrap gap-x-4 gap-y-2">
           <Link href={localePath(lang)} className="hover:text-foreground">{t.nav.home}</Link>
           <Link href={localePath(lang, "/villa")} className="hover:text-foreground">{t.nav.villas}</Link>
           <Link href={localePath(lang, "/faq")} className="hover:text-foreground">{t.nav.faq}</Link>
