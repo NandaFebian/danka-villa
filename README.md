@@ -2,7 +2,7 @@
 
 Website promosi & booking villa: kalender ketersediaan publik, tombol booking ke WhatsApp, dan dashboard sederhana untuk owner & pegawai. Spesifikasi lengkap ada di PRD v3; keputusan teknis dicatat di [`DECISIONS.md`](./DECISIONS.md).
 
-**Status:** Milestone 1 (setup project) selesai. Belum ada halaman publik, login, atau dashboard; itu dikerjakan di M2–M5.
+**Status:** Milestone 2 (login, peran, proteksi halaman, RLS) selesai. Layar ubah status tanggal (M3), halaman publik (M4), dan isi menu owner (M5) belum dikerjakan.
 
 ## Teknologi
 
@@ -61,7 +61,24 @@ npm run seed:users    # membuat 1 owner + 2 pegawai
 npm run dev
 ```
 
-Buka http://localhost:3000.
+Buka http://localhost:3000. Dashboard ada di http://localhost:3000/dashboard (login dengan akun contoh di bawah).
+
+## Login & hak akses (M2)
+
+- Login hanya untuk owner & pegawai di `/dashboard/login` (email + password). Tamu tidak pernah login; halaman publik tidak diperiksa sama sekali.
+- `src/proxy.ts` (nama baru *middleware* di Next.js 16) berjalan hanya untuk `/dashboard/*`: memperbarui sesi, mengarahkan yang belum login ke halaman login, mengeluarkan akun nonaktif, dan mengarahkan pegawai yang membuka halaman owner kembali ke `/dashboard`. Aturannya ada di `src/lib/auth/access.ts`.
+- Layout dashboard memeriksa ulang di server (`requireStaff()` / `requireOwner()` di `src/lib/auth/session.ts`).
+- Database: hak per peran sesuai PRD 9.4 di `supabase/migrations/20261214000200_rls_policies.sql`. Tabel kalender, catatan, log, dan klik WhatsApp tidak bisa ditulis langsung; nanti hanya lewat RPC.
+- Menonaktifkan pegawai: `setStaffActive()` di `src/lib/auth/staff-accounts.ts` (set `is_active = false` lalu ban lewat Admin API). Tombolnya dibuat di menu owner (M5).
+
+## Tes
+
+```bash
+npm test          # unit test (Vitest): aturan akses halaman, nonaktifkan pegawai
+npm run test:db   # tes hak akses database (pgTAP), butuh Supabase lokal berjalan
+```
+
+`npm run test:db` menjalankan `supabase/tests/database/*.test.sql`. Data uji dibuat di dalam transaksi dan dibatalkan, jadi aman diulang.
 
 ## Data contoh
 
@@ -82,6 +99,8 @@ Data contoh hanya untuk pengembangan. Jangan jalankan `seed:users` di project pr
 | `npm run build` / `npm start` | Build & jalankan versi produksi |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek TypeScript |
+| `npm test` | Unit test (Vitest) |
+| `npm run test:db` | Tes RLS database (pgTAP, butuh Supabase lokal) |
 | `npm run db:start` / `db:stop` | Menyalakan / mematikan Supabase lokal |
 | `npm run db:reset` | Hapus database lokal, jalankan ulang migrasi + seed |
 | `npm run db:types` | Generate tipe dari database lokal ke `src/types/database.generated.ts` |
@@ -92,12 +111,16 @@ Data contoh hanya untuk pengembangan. Jangan jalankan `seed:users` di project pr
 ```
 src/
   app/                  halaman (App Router)
+  app/dashboard/        login, layar pegawai, (app)/(owner)/ = halaman khusus owner
   components/ui/        komponen shadcn/ui
+  lib/auth/             aturan akses, sesi, nonaktifkan pegawai
   lib/config.ts         VILLA_TIMEZONE, SITE_URL
-  lib/supabase/         klien Supabase: client.ts (browser), server.ts (server, ikut RLS), admin.ts (service role, server saja)
+  lib/supabase/         klien Supabase: client.ts (browser), server.ts (server, ikut RLS), admin.ts (service role, server saja), proxy.ts (sesi di proxy)
+  proxy.ts              proteksi /dashboard
   types/database.ts     tipe tabel Supabase
 supabase/
   migrations/           semua perubahan database (SQL)
+  tests/database/       tes RLS (pgTAP)
   seed.sql              data contoh (villa, tarif musiman, pengaturan)
 scripts/seed-users.mjs  pembuat akun contoh
 ```

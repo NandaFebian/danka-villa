@@ -25,7 +25,7 @@ export async function createClient() {
           );
         } catch {
           // Dipanggil dari Server Component: cookie tidak bisa ditulis di sini.
-          // Penyegaran sesi akan ditangani proxy/middleware di M2.
+          // Penyegaran sesi ditangani src/proxy.ts (lib/supabase/proxy.ts).
         }
       },
     },
