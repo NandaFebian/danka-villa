@@ -2,6 +2,20 @@
 
 Catatan keputusan yang tidak tertulis eksplisit di PRD v3 (aturan 9.1). Terbaru di atas.
 
+## M5 — Menu owner (14 Des 2026)
+
+1. **Tanpa paket npm baru.** Validasi form ditulis sendiri (`lib/owner/*`) dan dijalankan di Server Action; kompres foto memakai canvas bawaan browser.
+2. **Foto dikompres di browser, lalu diunggah langsung ke Storage** dengan sesi owner (bukan lewat server Next.js, agar tidak terkena batas ukuran body Server Action). Ukuran: sisi terpanjang 1920 px, WebP kualitas 0,82; jika browser tidak bisa membuat WebP, JPEG. Kualitas diturunkan bertahap sampai ≤ 1,5 MB. Orientasi EXIF diikuti. Server Action hanya mencatat path (`{villa_id}/{uuid}.webp|jpg`, dicek pola), urutan, dan teks alternatif. Maksimal 30 foto per villa.
+3. **Bucket `villa-photos` dibuat lewat migrasi** (`20261214000500`): publik untuk dibaca (foto tampil di website tanpa URL bertanda tangan), batas 2 MB, hanya `image/webp` dan `image/jpeg`. Policy `storage.objects`: hanya owner yang boleh unggah, ubah, hapus. Saat foto dihapus, barisnya dihapus dulu baru file-nya.
+4. **Villa tidak bisa dihapus dari dashboard**, hanya disembunyikan (centang "Tampilkan villa ini di website"), sesuai 9.2 "nonaktifkan". Riwayat & ringkasan villa itu tetap ada.
+5. **Villa baru belum tampil sampai dicentang.** Setelah disimpan, owner diarahkan ke halaman ubah untuk mengunggah foto, lalu mencentang dan menyimpan. Slug dibuat otomatis dari nama jika dikosongkan; mengubah slug membuat link lama tidak berlaku (ada petunjuk di form).
+6. **Tarif musiman boleh bertumpuk** (aturan 9.5: `start_date` paling akhir menang), tetapi kartunya diberi tanda "Bertumpuk dengan …" supaya owner sadar.
+7. **Nomor WhatsApp dirapikan otomatis** ke format `62…` (mis. `0812-3456-7890` → `6281234567890`). Jika pengaturan belum pernah disimpan, form diisi template awal yang sama dengan seed. Peringatan "nomor WhatsApp belum diisi" (9.5) tampil untuk owner di atas setiap halaman dashboard.
+8. **Pegawai dibuat owner dengan password langsung** (tanpa email undangan, email dianggap sudah terkonfirmasi), lewat Admin API dengan `SUPABASE_SERVICE_ROLE_KEY`. Kolom password sengaja terlihat (bukan titik-titik) karena owner harus memberitahukannya ke pegawai; password tidak pernah dikembalikan ke form. Jika profil gagal dibuat, user Auth dihapus lagi. Owner tidak bisa dinonaktifkan atau diganti password-nya dari halaman ini. Tanpa service role key, halaman menampilkan peringatan.
+9. **Riwayat:** filter bulan memakai *waktu perubahan* (`changed_at`) di `VILLA_TIMEZONE`, bukan tanggal malam yang diubah. Baris log dari satu kali simpan (villa, orang, waktu, dari → ke sama) digabung jadi satu kartu dengan rentang tanggal. Maksimal 3.000 baris per tampilan; jika terpotong, ada pesan untuk memilih satu villa.
+10. **Ringkasan dihitung di database** oleh RPC `get_monthly_summary(p_month, p_tz)` (khusus owner, `security invoker`), supaya angkanya persis sama dengan `availability` dan `wa_clicks`. Malam = baris `booked` dengan tanggal di bulan itu; sumber dari `availability_notes` (malam tanpa catatan masuk "Tanpa sumber"). Klik = `created_at` di bulan itu menurut zona villa. Klik tombol mengambang (tanpa villa) ditampilkan terpisah dan ikut dalam total. Villa nonaktif tetap muncul.
+11. **Tes:** form, waktu WITA, riwayat, ringkasan di `src/lib/owner/owner.test.ts`; kompres foto (canvas dipalsukan) di `photo-compress.test.ts`; buat/ganti password pegawai di `staff-accounts.test.ts`; bucket, policy Storage, hak owner vs pegawai, dan angka ringkasan di `supabase/tests/database/owner_menu.test.sql`; alur owner menambah villa sampai tampil di website di `e2e/owner-villa.spec.ts`.
+
 ## M4 — Halaman publik, kalender, estimasi harga, tombol WhatsApp (14 Des 2026)
 
 1. **Tanpa paket npm baru.** Dua bahasa dibuat dengan segmen `app/[lang]` (`id` default, `en`) + kamus TypeScript (`lib/i18n/`), bukan next-intl. Kalender publik, validasi form, dan pengubah Markdown juga ditulis sendiri. Alasannya: kebutuhannya kecil dan tidak perlu menambah dependensi.

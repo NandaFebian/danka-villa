@@ -2,7 +2,7 @@
 
 Website promosi & booking villa: kalender ketersediaan publik, tombol booking ke WhatsApp, dan dashboard sederhana untuk owner & pegawai. Spesifikasi lengkap ada di PRD v3; keputusan teknis dicatat di [`DECISIONS.md`](./DECISIONS.md).
 
-**Status:** Milestone 4 (halaman publik, kalender ketersediaan, estimasi harga, tombol WhatsApp) selesai. Isi menu owner (M5) belum dikerjakan.
+**Status:** Milestone 5 (menu owner: villa & foto, tarif, pengaturan WhatsApp, pegawai, riwayat, ringkasan) selesai. Berikutnya M6 (SEO, performa, deploy).
 
 ## Teknologi
 
@@ -69,7 +69,7 @@ Buka http://localhost:3000 (diarahkan ke `/id`; versi Inggris di `/en`). Dashboa
 - `src/proxy.ts` (nama baru *middleware* di Next.js 16) berjalan hanya untuk `/dashboard/*`: memperbarui sesi, mengarahkan yang belum login ke halaman login, mengeluarkan akun nonaktif, dan mengarahkan pegawai yang membuka halaman owner kembali ke `/dashboard`. Aturannya ada di `src/lib/auth/access.ts`.
 - Layout dashboard memeriksa ulang di server (`requireStaff()` / `requireOwner()` di `src/lib/auth/session.ts`).
 - Database: hak per peran sesuai PRD 9.4 di `supabase/migrations/20261214000200_rls_policies.sql`. Tabel kalender, catatan, log, dan klik WhatsApp tidak bisa ditulis langsung; nanti hanya lewat RPC.
-- Menonaktifkan pegawai: `setStaffActive()` di `src/lib/auth/staff-accounts.ts` (set `is_active = false` lalu ban lewat Admin API). Tombolnya dibuat di menu owner (M5).
+- Menonaktifkan pegawai: `setStaffActive()` di `src/lib/auth/staff-accounts.ts` (set `is_active = false` lalu ban lewat Admin API), dipakai di menu owner `/dashboard/pegawai`.
 
 ## Layar ubah status (M3)
 
@@ -101,17 +101,36 @@ Dua bahasa: Indonesia (`/id`, default) dan Inggris (`/en`), dengan tombol pindah
 - **WhatsApp:** link `wa.me` dengan pesan dari template di `settings` (bahasa sesuai halaman). Tanpa tanggal, tombol menjadi "Tanya lewat WhatsApp". Setiap klik dicatat lewat RPC `log_wa_click` (migrasi `20261214000400`) tanpa menunda WhatsApp. Jika nomor WhatsApp kosong/tidak valid, tombol disembunyikan.
 - **Konten yang diedit lewat file** (perlu deploy ulang): `content/faq.*.md`, `content/privacy.*.md`, `content/reviews.json`, `content/location.json`. Isinya masih contoh; isi `mapsQuery` di `location.json` untuk menampilkan peta.
 
+## Menu owner (M5)
+
+Hanya owner; bahasa Indonesia; ramah HP 360px (kartu, bukan tabel).
+
+| Halaman | Isi |
+| --- | --- |
+| `/dashboard/villa` | Daftar villa. **Tambah villa** → isi data & harga → simpan → unggah foto → centang "Tampilkan villa ini di website" → simpan. Villa langsung tampil di `/id/villa/[slug]` tanpa deploy. |
+| `/dashboard/villa/[id]` | Ubah data, harga biasa/weekend, minimal menginap, fasilitas, aturan, link Maps, urutan; foto (unggah, teks alternatif, urutan, hapus); tarif musiman (tambah/ubah/hapus, tanda jika bertumpuk) |
+| `/dashboard/pengaturan` | Nama website, nomor WhatsApp, template pesan ID/EN dengan pratinjau langsung dan peringatan placeholder salah ketik |
+| `/dashboard/pegawai` | Tambah pegawai (email + password dari owner), ganti password, nonaktifkan / aktifkan lagi |
+| `/dashboard/riwayat` | Perubahan status: villa, tanggal, dari → ke, oleh siapa, kapan; filter villa & bulan (bulan saat diubah) |
+| `/dashboard/ringkasan` | Per villa per bulan: malam Sudah Dipesan (total & per sumber) dan klik WhatsApp |
+
+- **Foto** dikecilkan (sisi terpanjang 1920 px) dan dikompres ke WebP (JPEG jika browser tidak bisa WebP, ≤ 1,5 MB) di browser, lalu diunggah langsung ke bucket Storage `villa-photos`. Bucket publik untuk dibaca, batas 2 MB, hanya WebP/JPEG; hanya owner yang boleh mengunggah, mengubah, menghapus.
+- **Ringkasan** dihitung di database oleh RPC `get_monthly_summary` (khusus owner) dari tabel yang sama dengan kalender dan `wa_clicks`, per bulan di zona `VILLA_TIMEZONE`.
+- **Menu pegawai butuh `SUPABASE_SERVICE_ROLE_KEY`** di server (Admin API Supabase Auth). Tanpa itu halaman menampilkan peringatan dan tidak mengubah apa pun.
+- Jika nomor WhatsApp belum diisi, owner melihat peringatan di atas setiap halaman dashboard.
+- Database: migrasi `supabase/migrations/20261214000500_owner_menu.sql` (bucket & policy Storage, RPC ringkasan). Villa tidak bisa dihapus dari dashboard, hanya disembunyikan.
+
 ## Tes
 
 ```bash
-npm test          # unit & tes layar (Vitest): aturan akses, tanggal, harga, pesan WhatsApp, layar pegawai, kotak booking
-npm run test:db   # tes database (pgTAP): RLS + RPC kalender + RPC publik, butuh Supabase lokal berjalan
+npm test          # unit & tes layar (Vitest): aturan akses, tanggal, harga, pesan WhatsApp, layar pegawai, kotak booking, form & kompres foto menu owner
+npm run test:db   # tes database (pgTAP): RLS + RPC kalender + RPC publik + menu owner (Storage, ringkasan), butuh Supabase lokal berjalan
 npm run test:e2e  # end-to-end (Playwright), lihat di bawah
 ```
 
 `npm run test:db` menjalankan `supabase/tests/database/*.test.sql`. Data uji dibuat di dalam transaksi dan dibatalkan, jadi aman diulang.
 
-`npm run test:e2e` butuh Supabase lokal yang sudah di-`db:reset`, akun contoh dari `npm run seed:users`, dan `SEED_USER_PASSWORD` di `.env.local`. Sekali saja, pasang browsernya: `npx playwright install chromium`. Tes menyalakan `npm run dev` sendiri (atau pakai server yang sudah jalan di `E2E_BASE_URL`) dan berjalan di layar selebar 360px.
+`npm run test:e2e` butuh Supabase lokal yang sudah di-`db:reset`, akun contoh dari `npm run seed:users`, dan `SEED_USER_PASSWORD` di `.env.local`. Sekali saja, pasang browsernya: `npx playwright install chromium`. Uji E2E menu owner (`e2e/owner-villa.spec.ts`) membuat villa baru di database lokal setiap kali dijalankan. Tes menyalakan `npm run dev` sendiri (atau pakai server yang sudah jalan di `E2E_BASE_URL`) dan berjalan di layar selebar 360px.
 
 ## Data contoh
 
@@ -149,7 +168,9 @@ src/
   components/ui/        komponen shadcn/ui
   components/dashboard/ layar ubah status (kartu villa, kalender, panel tombol, konfirmasi)
   components/public/    header, kartu villa, kalender publik, kotak booking, tombol WhatsApp
-  lib/auth/             aturan akses, sesi, nonaktifkan pegawai
+  components/owner/     form menu owner: villa, foto, tarif musiman, pengaturan, pegawai
+  lib/auth/             aturan akses, sesi, akun pegawai (buat, ganti password, nonaktifkan)
+  lib/owner/            validasi form owner, kompres foto, riwayat, ringkasan, waktu WITA
   lib/calendar/         tanggal & batas kalender, pilihan rentang, teks Indonesia, akses RPC kalender
   lib/config.ts         VILLA_TIMEZONE, SITE_URL, SITE_NAME
   lib/i18n/             bahasa (id/en), teks, format tanggal & Rupiah
@@ -160,7 +181,7 @@ src/
   types/database.ts     tipe tabel Supabase
 supabase/
   migrations/           semua perubahan database (SQL)
-  tests/database/       tes RLS, RPC kalender & RPC publik (pgTAP)
+  tests/database/       tes RLS, RPC kalender, RPC publik & menu owner (pgTAP)
   seed.sql              data contoh (villa, tarif musiman, pengaturan)
 content/                FAQ, privasi, ulasan, lokasi (diedit lewat file)
 scripts/seed-users.mjs  pembuat akun contoh

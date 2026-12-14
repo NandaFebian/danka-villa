@@ -4,6 +4,8 @@ import { Suspense, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { isValidWhatsappNumber } from "@/lib/whatsapp";
 import { logout } from "../login/actions";
 
 export const metadata: Metadata = {
@@ -73,7 +75,29 @@ async function StaffShell({ children }: { children: ReactNode }) {
           ) : null}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+        {isOwner ? <SettingsWarning /> : null}
+        {children}
+      </main>
     </>
+  );
+}
+
+/** Peringatan owner jika nomor WhatsApp belum diisi (PRD 9.5). */
+async function SettingsWarning() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("settings")
+    .select("whatsapp_number")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error || isValidWhatsappNumber(data?.whatsapp_number)) return null;
+  return (
+    <p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+      Nomor WhatsApp belum diisi, jadi tombol booking di website belum berfungsi.{" "}
+      <Link href="/dashboard/pengaturan" className="font-medium underline underline-offset-4">
+        Isi di Pengaturan
+      </Link>
+    </p>
   );
 }

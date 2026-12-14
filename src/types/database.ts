@@ -288,6 +288,22 @@ export type Database = {
         Args: { p_villa_id: string };
         Returns: string | null;
       };
+      get_monthly_summary: {
+        Args: { p_month: string; p_tz?: string };
+        // Satu baris per villa + satu baris villa_id = null (tombol mengambang).
+        Returns: {
+          villa_id: string | null;
+          villa_name: string | null;
+          is_active: boolean | null;
+          booked_nights: number;
+          nights_direct: number;
+          nights_ota: number;
+          nights_other: number;
+          nights_no_source: number;
+          wa_clicks: number;
+          wa_clicks_with_dates: number;
+        }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
