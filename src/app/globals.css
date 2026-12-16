@@ -232,11 +232,13 @@
    hero tergulir lewat (HeaderFrame memberi data-solid). */
 .site-header {
   background-color: color-mix(in oklab, var(--background) 92%, transparent);
-  border-bottom: 1px solid var(--border);
+  /* Garis bawah via bayangan, bukan border: tinggi header tetap 4rem, pas
+     dengan -mt-16 pada hero (border 1px akan menyisakan celah putih). */
+  box-shadow: 0 1px 0 var(--border);
   backdrop-filter: blur(10px);
   transition:
     background-color 0.25s ease,
-    border-color 0.25s ease,
+    box-shadow 0.25s ease,
     color 0.25s ease;
   & .brand-mark {
     color: var(--primary);
@@ -268,7 +270,7 @@
 }
 body:has(#hero) .site-header:not([data-solid]) {
   background-color: transparent;
-  border-color: transparent;
+  box-shadow: 0 1px 0 transparent;
   backdrop-filter: none;
   color: white;
   & .brand-mark {
