@@ -106,8 +106,8 @@ async function VillaDetail({
       />
       <BackLink lang={lang} />
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{villa.name}</h1>
-        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-balance sm:text-5xl">{villa.name}</h1>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-lg text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <Users className="size-4" aria-hidden />
             {t.common.upToGuests(villa.capacity)}
@@ -184,10 +184,10 @@ async function VillaDetail({
         initial={query}
       />
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-10 border-t pt-10 lg:grid-cols-2">
         {description ? (
           <section aria-labelledby="tentang">
-            <h2 id="tentang" className="text-xl font-semibold">
+            <h2 id="tentang" className="text-xl font-bold">
               {t.detail.about}
             </h2>
             <Paragraphs text={description} />
@@ -196,13 +196,13 @@ async function VillaDetail({
 
         {villa.amenities.length > 0 ? (
           <section aria-labelledby="fasilitas">
-            <h2 id="fasilitas" className="text-xl font-semibold">
+            <h2 id="fasilitas" className="text-xl font-bold">
               {t.detail.amenities}
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {villa.amenities.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
+                  <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
                   {item}
                 </li>
               ))}
@@ -212,7 +212,7 @@ async function VillaDetail({
 
         {rules ? (
           <section aria-labelledby="aturan">
-            <h2 id="aturan" className="text-xl font-semibold">
+            <h2 id="aturan" className="text-xl font-bold">
               {t.detail.rules}
             </h2>
             <Paragraphs text={rules} />
@@ -221,14 +221,14 @@ async function VillaDetail({
 
         {villa.mapsUrl ? (
           <section aria-labelledby="lokasi">
-            <h2 id="lokasi" className="text-xl font-semibold">
+            <h2 id="lokasi" className="text-xl font-bold">
               {t.detail.location}
             </h2>
             <a
               href={villa.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-medium hover:bg-accent"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-input bg-card px-4 font-semibold hover:bg-accent"
             >
               <MapPin className="size-4" aria-hidden />
               {t.detail.openMaps}
@@ -254,7 +254,7 @@ function BackLink({ lang }: { lang: Lang }) {
 
 function Paragraphs({ text }: { text: string }) {
   return (
-    <div className="mt-3 flex flex-col gap-3 leading-relaxed text-foreground/90">
+    <div className="mt-3 flex max-w-prose flex-col gap-3 leading-relaxed text-foreground/90">
       {text
         .split(/\n{2,}/)
         .map((p) => p.trim())

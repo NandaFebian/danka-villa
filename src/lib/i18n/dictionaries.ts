@@ -47,14 +47,14 @@ const id = {
   home: {
     heroTitle: "Liburan tenang, tanggal kosong langsung kelihatan",
     heroText:
-      "Pilih villa, cek kalender ketersediaan, lalu booking lewat WhatsApp. Tanpa daftar, tanpa menunggu balasan hanya untuk tahu tanggal kosong.",
+      "Lihat malam yang masih kosong di setiap villa, pilih tanggal, lalu kirim pesan booking ke kami lewat WhatsApp.",
     whyTitle: "Kenapa booking di sini",
     why: [
-      { title: "Kalender transparan", text: "Tanggal kosong terlihat langsung dan selalu diperbarui pegawai kami." },
+      { title: "Kalender yang diisi pegawai kami", text: "Begitu ada tamu membayar DP, pegawai kami menandai tanggalnya di kalender." },
       { title: "Booking lewat WhatsApp", text: "Pesan sudah terisi villa, tanggal, jumlah tamu, dan estimasi harga." },
-      { title: "Tanpa akun", text: "Tidak perlu login atau daftar. Cukup pilih tanggal lalu chat." },
+      { title: "Tidak perlu akun", text: "Anda tidak perlu login atau mendaftar untuk melihat tanggal maupun booking." },
     ],
-    featuredTitle: "Villa unggulan",
+    featuredTitle: "Villa kami",
     locationTitle: "Lokasi",
     nearbyTitle: "Tempat wisata terdekat",
     accessTitle: "Akses",
@@ -64,6 +64,11 @@ const id = {
     faqMore: "Lihat semua FAQ",
     comingSoonTitle: "Segera hadir",
     comingSoonText: "Villa kami sedang disiapkan. Tanyakan langsung lewat WhatsApp.",
+    boardTitle: (nights: number) => `${nights} malam ke depan`,
+    boardOpen: (open: number, total: number) => `${open} dari ${total} malam kosong`,
+    boardLegendOpen: "Kosong",
+    boardLegendTaken: "Terisi",
+    boardHint: "Pilih villa untuk memilih tanggal dan melihat harga.",
   },
   villas: {
     title: "Pilih villa",
@@ -147,7 +152,7 @@ const id = {
     },
   },
   footer: {
-    tagline: "Website resmi. Booking langsung lewat WhatsApp, tanpa komisi OTA.",
+    tagline: "Booking langsung ke kami lewat WhatsApp.",
     rights: "Semua hak dilindungi.",
   },
   notFound: {
@@ -203,14 +208,14 @@ const en: Dictionary = {
   home: {
     heroTitle: "A quiet getaway, with open dates in plain sight",
     heroText:
-      "Pick a villa, check the availability calendar, then book on WhatsApp. No sign-up, and no waiting for a reply just to learn which dates are free.",
+      "See which nights are still open at each villa, pick your dates, then send us your booking on WhatsApp.",
     whyTitle: "Why book with us",
     why: [
-      { title: "Clear calendar", text: "Open dates are shown live and kept up to date by our staff." },
+      { title: "A calendar our staff keep", text: "As soon as a guest pays the deposit, our staff mark those dates on the calendar." },
       { title: "Book on WhatsApp", text: "Your message comes filled in with the villa, dates, guests, and price estimate." },
-      { title: "No account needed", text: "No login or sign-up. Just pick your dates and chat." },
+      { title: "No account needed", text: "You don't need to log in or sign up to see dates or to book." },
     ],
-    featuredTitle: "Featured villas",
+    featuredTitle: "Our villas",
     locationTitle: "Location",
     nearbyTitle: "Nearby attractions",
     accessTitle: "Getting here",
@@ -220,6 +225,11 @@ const en: Dictionary = {
     faqMore: "See all FAQs",
     comingSoonTitle: "Coming soon",
     comingSoonText: "Our villas are being prepared. Ask us directly on WhatsApp.",
+    boardTitle: (nights: number) => `Next ${nights} nights`,
+    boardOpen: (open: number, total: number) => `${open} of ${total} nights open`,
+    boardLegendOpen: "Open",
+    boardLegendTaken: "Taken",
+    boardHint: "Pick a villa to choose dates and see the price.",
   },
   villas: {
     title: "Choose a villa",
@@ -304,7 +314,7 @@ const en: Dictionary = {
     },
   },
   footer: {
-    tagline: "Official website. Book directly on WhatsApp, with no OTA commission.",
+    tagline: "Book directly with us on WhatsApp.",
     rights: "All rights reserved.",
   },
   notFound: {

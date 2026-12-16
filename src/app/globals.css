@@ -6,7 +6,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-brand-sans);
   --font-mono: var(--font-geist-mono);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -24,6 +24,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-nila: var(--nila);
+  --color-open: var(--open);
+  --color-open-foreground: var(--open-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -31,25 +34,33 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Palet Danka (desain ulang M7):
+     kapur  = dinding kapur, latar halaman
+     andesit = batu vulkanik, teks utama
+     sawah  = hijau sawah, aksi utama & WhatsApp
+     nila   = biru nila batik, hanya untuk tanggal terpilih & fokus */
+  --radius: 0.5rem;
+  --background: #f6f7f3;
+  --foreground: #1c2622;
+  --card: #ffffff;
+  --card-foreground: #1c2622;
+  --popover: #ffffff;
+  --popover-foreground: #1c2622;
+  --primary: #2d6a4f;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ece6;
+  --secondary-foreground: #1c2622;
+  --muted: #eceee9;
+  --muted-foreground: #56635d;
+  --accent: #e3e8e1;
+  --accent-foreground: #1c2622;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #d9dfd7;
+  --input: #c4cdc2;
+  --ring: #33408f;
+  --nila: #33408f;
+  --open: #e1eee5;
+  --open-foreground: #17402d;
 }
 
 .dark {

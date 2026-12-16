@@ -34,7 +34,7 @@ function SwitchLink({ lang, href }: { lang: Lang; href: string }) {
       hrefLang={other}
       lang={other}
       aria-label={getDictionary(lang).nav.switchLangLabel}
-      className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent"
+      className="rounded-md border border-input px-3 py-2 text-sm font-semibold hover:bg-accent"
     >
       {other.toUpperCase()}
     </Link>

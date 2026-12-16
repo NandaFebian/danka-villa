@@ -1,29 +1,12 @@
 {
-  "_catatan": "Ulasan tamu (PRD F-05). Contoh dummy; owner menambah ulasan asli di sini (SOP langkah 9 di bagian 5). rating 1-5, villa = slug (opsional), lang = bahasa teks ulasan.",
-  "reviews": [
-    {
-      "name": "Rina",
-      "rating": 5,
-      "villa": "villa-kenanga",
-      "date": "2026-11-02",
-      "lang": "id",
-      "text": "Villanya bersih, kolamnya enak untuk anak-anak, dan admin cepat membalas chat."
-    },
-    {
-      "name": "Daniel",
-      "rating": 5,
-      "villa": "villa-melati",
-      "date": "2026-10-18",
-      "lang": "en",
-      "text": "Quiet and cozy, perfect for a weekend away. Booking on WhatsApp was easy."
-    },
-    {
-      "name": "Keluarga Putu",
-      "rating": 4,
-      "villa": "villa-cempaka",
-      "date": "2026-09-27",
-      "lang": "id",
-      "text": "Muat untuk rombongan besar dan ruang pertemuannya nyaman dipakai acara keluarga."
-    }
-  ]
+  "_catatan": "Ulasan tamu (PRD F-05). Isi hanya dengan ulasan asli dari tamu; daftar kosong = bagian ulasan tidak tampil di beranda (SOP langkah 9 di bagian 5). rating 1-5, villa = slug (opsional), lang = bahasa teks ulasan.",
+  "_contoh": {
+    "name": "Nama tamu",
+    "rating": 5,
+    "date": "2026-11-02",
+    "lang": "id",
+    "villa": "slug-villa",
+    "text": "Teks ulasan persis seperti yang ditulis tamu."
+  },
+  "reviews": []
 }

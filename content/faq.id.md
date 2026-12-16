@@ -23,7 +23,7 @@ Belum. Tanggal baru dikunci setelah DP diterima. Jika dua tamu menanyakan tangga
 
 ## Berapa DP dan kapan pelunasan?
 
-Besaran DP dan batas pelunasan diinformasikan admin lewat WhatsApp saat konfirmasi booking. Pembayaran dilakukan dengan transfer, bukan lewat website.
+Besaran DP dan batas pelunasan diinformasikan admin lewat WhatsApp saat konfirmasi booking. Anda membayar lewat transfer bank. Website ini tidak menerima pembayaran.
 
 ## Bagaimana jika saya membatalkan booking?
 

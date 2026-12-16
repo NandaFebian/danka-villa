@@ -15,7 +15,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href={localePath(lang)} className="truncate text-lg font-semibold tracking-tight">
+        <Link href={localePath(lang)} className="truncate text-lg font-extrabold tracking-[-0.02em]">
           {SITE_NAME}
         </Link>
         <nav aria-label={t.nav.menu} className="flex items-center gap-1 sm:gap-2">
@@ -23,7 +23,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-md px-2 py-2 text-sm font-medium hover:bg-accent sm:px-3"
+              className="rounded-md px-2 py-2 text-sm font-semibold hover:bg-accent sm:px-3"
             >
               {link.label}
             </Link>

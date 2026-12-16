@@ -26,7 +26,7 @@ export function VillaPhoto({
         role="img"
         aria-label={`${fallbackAlt}: ${noPhotoLabel}`}
         className={cn(
-          "flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-100 via-sky-100 to-amber-100 text-sm text-neutral-600",
+          "flex flex-col items-center justify-center gap-2 bg-muted text-sm text-muted-foreground",
           className,
         )}
       >

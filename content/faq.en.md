@@ -23,7 +23,7 @@ Not yet. Dates are locked once the deposit is received. If two guests ask about 
 
 ## How much is the deposit, and when is the balance due?
 
-Our admin tells you the deposit amount and the balance due date on WhatsApp when confirming your booking. Payment is made by bank transfer, not on this website.
+Our admin tells you the deposit amount and the balance due date on WhatsApp when confirming your booking. You pay by bank transfer. This website does not take payments.
 
 ## What if I cancel my booking?
 

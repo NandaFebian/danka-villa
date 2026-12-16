@@ -47,9 +47,9 @@ export default async function VillasPage({ params, searchParams }: PageProps<"/[
   const t = getDictionary(lang);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">{t.villas.title}</h1>
-      <p className="mt-2 text-muted-foreground">{t.villas.intro}</p>
+    <div className="mx-auto w-full max-w-6xl px-4 py-12">
+      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.villas.title}</h1>
+      <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t.villas.intro}</p>
       <Suspense fallback={<p className="mt-8 text-muted-foreground">{t.common.loading}</p>}>
         <VillaResults lang={lang} searchParams={searchParams} />
       </Suspense>
@@ -135,7 +135,7 @@ async function VillaResults({
       <form
         method="get"
         action={localePath(lang, "/villa")}
-        className="mt-8 grid gap-4 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[1fr_1fr_8rem_auto] sm:items-end"
+        className="mt-8 grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_1fr_8rem_auto] sm:items-end"
         aria-label={t.villas.filterTitle}
       >
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -147,7 +147,7 @@ async function VillaResults({
             min={bounds.min}
             max={bounds.lastNight}
             defaultValue={query.checkIn ?? ""}
-            className="h-12 rounded-md border bg-background px-3 text-base"
+            className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -159,7 +159,7 @@ async function VillaResults({
             min={bounds.min}
             max={bounds.maxCheckOut}
             defaultValue={query.checkOut ?? ""}
-            className="h-12 rounded-md border bg-background px-3 text-base"
+            className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -171,20 +171,20 @@ async function VillaResults({
             max={99}
             inputMode="numeric"
             defaultValue={query.guests ?? 2}
-            className="h-12 rounded-md border bg-background px-3 text-base"
+            className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
           />
         </label>
         <div className="flex gap-2">
           <button
             type="submit"
-            className="h-12 flex-1 rounded-md bg-emerald-600 px-4 font-semibold text-white hover:bg-emerald-700 sm:flex-none"
+            className="h-12 flex-1 rounded-md bg-primary px-4 font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:flex-none"
           >
             {t.villas.search}
           </button>
           {hasAny ? (
             <Link
               href={localePath(lang, "/villa")}
-              className="flex h-12 items-center rounded-md border bg-background px-4 text-sm font-medium hover:bg-accent"
+              className="flex h-12 items-center rounded-md border border-input bg-background px-4 text-sm font-semibold hover:bg-accent"
             >
               {t.villas.reset}
             </Link>
@@ -199,7 +199,7 @@ async function VillaResults({
       ) : null}
 
       {search && shown ? (
-        <p className="mt-6 font-medium" aria-live="polite">
+        <p className="mt-8 font-semibold" aria-live="polite">
           {t.villas.resultsFor(
             `${formatShortDate(search.checkIn, lang)} – ${formatShortDate(search.checkOut, lang)}`,
             search.guests,
@@ -208,10 +208,10 @@ async function VillaResults({
       ) : null}
 
       {shown && shown.length === 0 ? (
-        <p className="mt-4 rounded-lg border p-4 text-muted-foreground">{t.villas.noneAvailable}</p>
+        <p className="mt-4 rounded-lg border border-dashed border-input bg-card p-4 text-muted-foreground">{t.villas.noneAvailable}</p>
       ) : null}
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="villa-list">
+      <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-testid="villa-list">
         {(shown ?? villas.map((villa) => ({ villa, validation: null }))).map(({ villa }, i) => {
           const base = localePath(lang, `/villa/${villa.slug}`);
           if (search && shown) {
@@ -224,10 +224,12 @@ async function VillaResults({
                 href={`${base}${stayQueryString(search)}`}
                 preload={i === 0}
                 extra={
-                  <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-                    <span className="font-semibold">{t.villas.available}</span>
-                    {" · "}
-                    {t.villas.estimateFor(estimate.nights.length)}: {formatRupiah(estimate.total)}
+                  <p className="mt-1 flex flex-col rounded-md bg-open px-3 py-2 text-sm text-open-foreground">
+                    <span className="font-bold">{t.villas.available}</span>
+                    <span>
+                      {t.villas.estimateFor(estimate.nights.length)}:{" "}
+                      <span className="font-semibold tabular-nums">{formatRupiah(estimate.total)}</span>
+                    </span>
                   </p>
                 }
               />

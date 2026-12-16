@@ -259,7 +259,7 @@ export function BookingPanel({
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <section aria-labelledby="kalender-judul" className="flex-1">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="kalender-judul" className="text-xl font-semibold">
+          <h2 id="kalender-judul" className="text-xl font-bold">
             {t.detail.calendar}
           </h2>
           {lastUpdated && now ? (
@@ -299,23 +299,23 @@ export function BookingPanel({
 
       <aside
         aria-labelledby="booking-judul"
-        className="flex w-full flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-20 lg:w-96"
+        className="flex w-full flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5 lg:sticky lg:top-20 lg:w-96"
         data-testid="booking-box"
       >
-        <h2 id="booking-judul" className="text-xl font-semibold">
+        <h2 id="booking-judul" className="text-xl font-bold">
           {t.booking.title}
         </h2>
 
         <dl className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border p-3">
-            <dt className="text-xs font-medium uppercase text-muted-foreground">{t.booking.checkIn}</dt>
-            <dd className="mt-1 text-sm font-medium" data-testid="checkin-value">
+            <dt className="text-sm text-muted-foreground">{t.booking.checkIn}</dt>
+            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkin-value">
               {checkIn ? formatFullDate(checkIn, lang) : t.booking.notChosen}
             </dd>
           </div>
           <div className="rounded-lg border p-3">
-            <dt className="text-xs font-medium uppercase text-muted-foreground">{t.booking.checkOut}</dt>
-            <dd className="mt-1 text-sm font-medium" data-testid="checkout-value">
+            <dt className="text-sm text-muted-foreground">{t.booking.checkOut}</dt>
+            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkout-value">
               {checkOut ? formatFullDate(checkOut, lang) : t.booking.notChosen}
             </dd>
           </div>
@@ -344,7 +344,7 @@ export function BookingPanel({
               aria-label={t.booking.fewerGuests}
               onClick={() => setGuests(guests - 1)}
               disabled={guests <= 1}
-              className="flex size-12 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-40"
+              className="flex size-12 items-center justify-center rounded-md border border-input hover:bg-accent disabled:opacity-40"
             >
               <Minus className="size-5" aria-hidden />
             </button>
@@ -356,14 +356,14 @@ export function BookingPanel({
               max={villa.capacity}
               value={guestsText}
               onChange={(e) => setGuestsText(e.target.value.replace(/[^\d]/g, "").slice(0, 3))}
-              className="h-12 w-20 rounded-md border bg-background text-center text-lg font-semibold"
+              className="h-12 w-20 rounded-md border border-input bg-background text-center text-lg font-semibold outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
             />
             <button
               type="button"
               aria-label={t.booking.moreGuests}
               onClick={() => setGuests(guests + 1)}
               disabled={guests >= villa.capacity}
-              className="flex size-12 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-40"
+              className="flex size-12 items-center justify-center rounded-md border border-input hover:bg-accent disabled:opacity-40"
             >
               <Plus className="size-5" aria-hidden />
             </button>
@@ -397,7 +397,7 @@ export function BookingPanel({
             hasDates={hasDates}
             onLog={onLog}
             data-testid="wa-booking"
-            className="flex h-14 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-lg font-semibold text-white outline-none hover:bg-emerald-700 focus-visible:ring-[3px] focus-visible:ring-emerald-300"
+            className="flex h-14 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-lg font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <WhatsappIcon className="size-6" />
             {hasDates ? t.booking.bookButton : t.booking.askButton}
@@ -407,7 +407,7 @@ export function BookingPanel({
             type="button"
             disabled
             data-testid="wa-booking"
-            className="flex h-14 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-neutral-300 px-4 text-lg font-semibold text-neutral-600"
+            className="flex h-14 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-muted px-4 text-lg font-semibold text-muted-foreground"
           >
             <WhatsappIcon className="size-6" />
             {hasDates ? t.booking.bookButton : t.booking.askButton}
@@ -441,7 +441,7 @@ function PriceSummary({
         : t.booking.kindBase;
 
   return (
-    <section aria-label={t.booking.estimate} className="flex flex-col gap-2 rounded-lg bg-muted/60 p-3" data-testid="price-estimate">
+    <section aria-label={t.booking.estimate} className="flex flex-col gap-2 rounded-lg bg-muted p-3" data-testid="price-estimate">
       <h3 className="text-sm font-semibold">
         {t.booking.estimate} · {t.booking.nights(nights)}
       </h3>
@@ -458,7 +458,7 @@ function PriceSummary({
           </li>
         ))}
       </ul>
-      <p className="flex justify-between gap-3 border-t pt-2 font-semibold">
+      <p className="flex justify-between gap-3 border-t border-input pt-2 text-lg font-bold">
         <span>{t.booking.total}</span>
         <span className="tabular-nums" data-testid="price-total">{formatRupiah(total)}</span>
       </p>

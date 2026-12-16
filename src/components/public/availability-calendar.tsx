@@ -18,15 +18,15 @@ import type { CalendarStatus } from "@/types/database";
 // Warna publik (B-01): Tersedia, Sudah Dipesan, Tidak Tersedia. Harga tidak
 // ditulis di sel kalender (9.8).
 const CELL_CLASS: Record<CalendarStatus, string> = {
-  available: "bg-emerald-50 text-emerald-950 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-50",
-  booked: "bg-red-100 text-red-900 line-through decoration-red-400 dark:bg-red-950 dark:text-red-100",
-  blocked: "bg-neutral-200 text-neutral-600 line-through decoration-neutral-400 dark:bg-neutral-800 dark:text-neutral-300",
+  available: "bg-open text-open-foreground hover:ring-2 hover:ring-primary/50 hover:ring-inset",
+  booked: "bg-red-100 text-red-900 line-through decoration-red-400",
+  blocked: "bg-muted text-muted-foreground line-through decoration-muted-foreground/60",
 };
 
 const LEGEND_CLASS: Record<CalendarStatus, string> = {
-  available: "bg-emerald-50 border border-emerald-300",
+  available: "bg-open border border-open-foreground/30",
   booked: "bg-red-100 border border-red-300",
-  blocked: "bg-neutral-200 border border-neutral-400",
+  blocked: "bg-muted border border-input",
 };
 
 /** Kalender ketersediaan publik satu bulan dengan pilihan check-in/out. */
@@ -69,11 +69,11 @@ export function AvailabilityCalendar({
           onClick={() => onMonthChange(-1)}
           disabled={!canPrev}
           aria-label={t.prevMonth}
-          className="flex size-11 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-40"
+          className="flex size-11 items-center justify-center rounded-md border border-input bg-card hover:bg-accent disabled:opacity-40"
         >
           <ChevronLeft className="size-5" aria-hidden />
         </button>
-        <h3 className="font-semibold" aria-live="polite">
+        <h3 className="text-lg font-bold" aria-live="polite">
           {formatMonthTitle(month, lang)}
         </h3>
         <button
@@ -81,7 +81,7 @@ export function AvailabilityCalendar({
           onClick={() => onMonthChange(1)}
           disabled={!canNext}
           aria-label={t.nextMonth}
-          className="flex size-11 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-40"
+          className="flex size-11 items-center justify-center rounded-md border border-input bg-card hover:bg-accent disabled:opacity-40"
         >
           <ChevronRight className="size-5" aria-hidden />
         </button>
@@ -124,15 +124,15 @@ export function AvailabilityCalendar({
               disabled={!enabled}
               onClick={() => onTap(date)}
               className={cn(
-                "flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-sky-300 sm:h-12 sm:text-base",
+                "flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-12 sm:text-base",
                 !loaded
                   ? "animate-pulse bg-muted text-muted-foreground"
                   : past
                     ? "text-muted-foreground/50"
                     : CELL_CLASS[status],
                 !enabled && "cursor-not-allowed",
-                inRange && "bg-sky-200 text-sky-950 no-underline dark:bg-sky-800 dark:text-sky-50",
-                (isCheckIn || isCheckOut) && "bg-sky-600 text-white no-underline hover:bg-sky-600 dark:bg-sky-500",
+                inRange && "bg-nila/15 text-nila no-underline",
+                (isCheckIn || isCheckOut) && "bg-nila text-white no-underline hover:bg-nila hover:ring-0",
               )}
             >
               {Number(date.slice(8))}
@@ -149,7 +149,7 @@ export function AvailabilityCalendar({
           </li>
         ))}
         <li className="flex items-center gap-1.5">
-          <span className="size-3 rounded-sm bg-sky-600" aria-hidden />
+          <span className="size-3 rounded-sm bg-nila" aria-hidden />
           {t.legend.selected}
         </li>
       </ul>

@@ -15,7 +15,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="id" className={`${fontClassName} h-full antialiased`}>
       <body className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold">Halaman tidak ditemukan</h1>
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em]">Halaman tidak ditemukan</h1>
         <p className="text-muted-foreground" lang="en">
           Page not found
         </p>

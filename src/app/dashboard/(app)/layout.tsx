@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
+import { NavLink } from "@/components/dashboard/nav-link";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -40,10 +41,10 @@ async function StaffShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="border-b">
+      <header className="border-b bg-card">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/dashboard" className="text-lg font-semibold">
+            <Link href="/dashboard" className="text-lg font-extrabold tracking-[-0.02em]">
               Dashboard
             </Link>
             <div className="flex min-w-0 items-center gap-3">
@@ -58,18 +59,12 @@ async function StaffShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           {isOwner ? (
-            <nav className="flex flex-wrap gap-2 text-sm">
-              <Link href="/dashboard" className="rounded-md px-2 py-1 hover:bg-accent">
-                Kalender
-              </Link>
+            <nav aria-label="Menu owner" className="flex flex-wrap gap-1 text-sm">
+              <NavLink href="/dashboard">Kalender</NavLink>
               {OWNER_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-md px-2 py-1 hover:bg-accent"
-                >
+                <NavLink key={link.href} href={link.href}>
                   {link.label}
-                </Link>
+                </NavLink>
               ))}
             </nav>
           ) : null}

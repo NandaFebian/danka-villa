@@ -1,13 +1,14 @@
-import { CalendarCheck, MessageCircle, UserRoundX, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AvailabilityBoard } from "@/components/public/availability-board";
 import { ComingSoon } from "@/components/public/coming-soon";
 import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
-import { Markdown } from "@/components/public/markdown";
+import { FaqList } from "@/components/public/faq-list";
 import { VillaCard } from "@/components/public/villa-card";
 import { getFaq, getLocation, getReviews } from "@/lib/content";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
@@ -21,7 +22,6 @@ import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/se
 // FAQ singkat. Tombol WA mengambang ada di layout.
 
 const FEATURED_COUNT = 3;
-const WHY_ICONS = [CalendarCheck, MessageCircle, UserRoundX];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -42,43 +42,52 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <section className="bg-gradient-to-br from-emerald-700 via-emerald-600 to-sky-700 text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-16 sm:py-24">
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {t.home.heroTitle}
-          </h1>
-          <p className="max-w-2xl text-lg text-white/90">{t.home.heroText}</p>
-          <div>
-            <Link
-              href={localePath(lang, "/villa")}
-              className="inline-flex h-12 items-center rounded-lg bg-white px-6 text-base font-semibold text-emerald-800 shadow hover:bg-emerald-50"
-            >
-              {t.common.bookNow}
-            </Link>
+      <section className="border-b">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-center lg:gap-14">
+          <div className="flex flex-col gap-6">
+            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl">
+              {t.home.heroTitle}
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">{t.home.heroText}</p>
+            <div>
+              <Link
+                href={localePath(lang, "/villa")}
+                className="inline-flex h-12 items-center rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              >
+                {t.common.bookNow}
+              </Link>
+            </div>
           </div>
+          <Suspense
+            fallback={
+              <div aria-busy className="h-72 rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+                {t.common.loading}
+              </div>
+            }
+          >
+            <AvailabilityBoard lang={lang} />
+          </Suspense>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-2xl font-semibold">{t.home.whyTitle}</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-          {t.home.why.map((item, i) => {
-            const Icon = WHY_ICONS[i] ?? CalendarCheck;
-            return (
-              <li key={item.title} className="flex flex-col gap-2 rounded-xl border p-5">
-                <Icon className="size-6 text-emerald-700" aria-hidden />
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.text}</p>
-              </li>
-            );
-          })}
+      <section aria-labelledby="kenapa" className="mx-auto w-full max-w-6xl px-4 pt-12">
+        <h2 id="kenapa" className="sr-only">
+          {t.home.whyTitle}
+        </h2>
+        <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-3">
+          {t.home.why.map((item) => (
+            <li key={item.title} className="flex flex-col gap-1.5 border-t pt-4">
+              <h3 className="font-bold">{item.title}</h3>
+              <p className="text-muted-foreground">{item.text}</p>
+            </li>
+          ))}
         </ul>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-12">
+      <section className="mx-auto w-full max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold">{t.home.featuredTitle}</h2>
-          <Link href={localePath(lang, "/villa")} className="text-sm font-medium underline-offset-4 hover:underline">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.featuredTitle}</h2>
+          <Link href={localePath(lang, "/villa")} className="shrink-0 text-sm font-semibold text-primary underline-offset-4 hover:underline">
             {t.common.seeVillas}
           </Link>
         </div>
@@ -142,7 +151,7 @@ async function FeaturedVillas({ lang }: { lang: Lang }) {
     return <ComingSoon lang={lang} settings={settings} />;
   }
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {villas.slice(0, FEATURED_COUNT).map((villa, i) => (
         <VillaCard
           key={villa.id}
@@ -164,14 +173,14 @@ function LocationSection({ lang }: { lang: Lang }) {
     : null;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h2 className="text-2xl font-semibold">{t.home.locationTitle}</h2>
+    <section className="mx-auto w-full max-w-6xl px-4 pb-16">
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.locationTitle}</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          {location.address ? <p>{location.address}</p> : null}
+          {location.address ? <p className="text-lg">{location.address}</p> : null}
           {location.access.length ? (
             <div>
-              <h3 className="font-semibold">{t.home.accessTitle}</h3>
+              <h3 className="font-bold">{t.home.accessTitle}</h3>
               <ul className="mt-2 list-disc pl-5 text-muted-foreground">
                 {location.access.map((line) => <li key={line}>{line}</li>)}
               </ul>
@@ -179,14 +188,14 @@ function LocationSection({ lang }: { lang: Lang }) {
           ) : null}
           {location.nearby.length ? (
             <div>
-              <h3 className="font-semibold">{t.home.nearbyTitle}</h3>
+              <h3 className="font-bold">{t.home.nearbyTitle}</h3>
               <ul className="mt-2 list-disc pl-5 text-muted-foreground">
                 {location.nearby.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </div>
           ) : null}
           {mapsHref ? (
-            <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+            <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="self-start font-semibold text-primary underline underline-offset-4">
               {t.home.openMaps}
             </a>
           ) : null}
@@ -211,25 +220,25 @@ function ReviewsSection({ lang }: { lang: Lang }) {
   if (reviews.length === 0) return null;
 
   return (
-    <section className="bg-muted/50">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12">
-        <h2 className="text-2xl font-semibold">{t.home.reviewsTitle}</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="border-y bg-card">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.reviewsTitle}</h2>
+        <ul className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review, i) => (
-            <li key={i} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+            <li key={i} className="flex flex-col gap-3">
               <div className="flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
                 {Array.from({ length: 5 }, (_, s) => (
                   <Star
                     key={s}
                     aria-hidden
-                    className={s < review.rating ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-neutral-300"}
+                    className={s < review.rating ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-border"}
                   />
                 ))}
               </div>
-              <blockquote lang={review.lang} className="flex-1">“{review.text}”</blockquote>
+              <blockquote lang={review.lang} className="flex-1 text-lg leading-relaxed">“{review.text}”</blockquote>
               <p className="text-sm text-muted-foreground">
-                {review.name}
-                {review.date ? ` · ${formatShortDate(review.date, lang)}` : ""}
+                <span className="font-semibold text-foreground">{review.name}</span>
+                {review.date ? `, ${formatShortDate(review.date, lang)}` : ""}
               </p>
             </li>
           ))}
@@ -245,19 +254,12 @@ async function FaqPreview({ lang }: { lang: Lang }) {
   if (faq.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h2 className="text-2xl font-semibold">{t.home.faqTitle}</h2>
-      <div className="mt-6 flex flex-col gap-3">
-        {faq.map((item, i) => (
-          <details key={i} className="rounded-lg border p-4">
-            <summary className="cursor-pointer font-medium">{item.question}</summary>
-            <div className="mt-3 text-muted-foreground">
-              <Markdown blocks={item.answer} />
-            </div>
-          </details>
-        ))}
+    <section className="mx-auto w-full max-w-3xl px-4 py-16">
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.faqTitle}</h2>
+      <div className="mt-6">
+        <FaqList items={faq} />
       </div>
-      <Link href={localePath(lang, "/faq")} className="mt-4 inline-block font-medium underline underline-offset-4">
+      <Link href={localePath(lang, "/faq")} className="mt-6 inline-block font-semibold text-primary underline underline-offset-4">
         {t.home.faqMore}
       </Link>
     </section>

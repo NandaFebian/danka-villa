@@ -1,8 +1,9 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
-// Dipakai kedua root layout (publik `[lang]` dan `dashboard`).
-export const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Dipakai kedua root layout (publik `[lang]` dan `dashboard`). Plus Jakarta
+// Sans dibuat untuk identitas kota Jakarta: huruf lokal untuk villa lokal.
+export const brandSans = Plus_Jakarta_Sans({
+  variable: "--font-brand-sans",
   subsets: ["latin"],
 });
 
@@ -14,4 +15,4 @@ export const geistMono = Geist_Mono({
   preload: false,
 });
 
-export const fontClassName = `${geistSans.variable} ${geistMono.variable}`;
+export const fontClassName = `${brandSans.variable} ${geistMono.variable}`;
