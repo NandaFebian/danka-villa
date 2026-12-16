@@ -1,13 +1,14 @@
-import { Star } from "lucide-react";
+import { CalendarCheck, MessageCircle, Star, UserRoundCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 
-import { AvailabilityBoard } from "@/components/public/availability-board";
 import { ComingSoon } from "@/components/public/coming-soon";
 import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
+import { VillaGridSkeleton } from "@/components/public/skeletons";
+import { HeroBackground } from "@/components/public/hero-background";
 import { FaqList } from "@/components/public/faq-list";
 import { VillaCard } from "@/components/public/villa-card";
 import { getFaq, getLocation, getReviews } from "@/lib/content";
@@ -20,6 +21,9 @@ import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/se
 
 // Beranda (F-01, 9.2): hero, keunggulan, villa unggulan, lokasi, ulasan,
 // FAQ singkat. Tombol WA mengambang ada di layout.
+
+// Ikon tiga keunggulan, urut sama dengan `home.why` di kamus.
+const WHY_ICONS = [CalendarCheck, MessageCircle, UserRoundCheck];
 
 const FEATURED_COUNT = 3;
 
@@ -42,45 +46,67 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <section className="border-b">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-center lg:gap-14">
-          <div className="flex flex-col gap-6">
-            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl">
-              {t.home.heroTitle}
-            </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">{t.home.heroText}</p>
-            <div>
-              <Link
-                href={localePath(lang, "/villa")}
-                className="inline-flex h-12 items-center rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
-              >
-                {t.common.bookNow}
-              </Link>
-            </div>
-          </div>
-          <Suspense
-            fallback={
-              <div aria-busy className="h-72 rounded-xl border bg-card p-5 text-sm text-muted-foreground">
-                {t.common.loading}
-              </div>
-            }
+      <section
+        id="hero"
+        className="relative isolate -mt-16 flex min-h-[min(48rem,100svh)] items-end overflow-hidden bg-primary text-white"
+      >
+        <Suspense fallback={null}>
+          <HeroBackground lang={lang} />
+        </Suspense>
+        {/* Gelap di kiri-bawah agar teks putih tetap terbaca di atas foto apa pun. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.45),transparent_9rem),linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.25)_55%,rgb(0_0_0/0.1)),linear-gradient(to_right,rgb(0_0_0/0.45),transparent_70%)]"
+        />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-24 pb-24 sm:pb-28">
+          <h1 className="max-w-3xl text-5xl leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-7xl">
+            {t.home.heroTitle.split(" ").map((word, i, words) => (
+              <Fragment key={i}>
+                <span className="hero-word">
+                  <span style={{ "--i": i } as React.CSSProperties}>{word}</span>
+                </span>
+                {i < words.length - 1 ? " " : null}
+              </Fragment>
+            ))}
+          </h1>
+          <p
+            className="hero-fade max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl"
+            style={{ "--d": "550ms" } as React.CSSProperties}
           >
-            <AvailabilityBoard lang={lang} />
-          </Suspense>
+            {t.home.heroText}
+          </p>
+          <div className="hero-fade" style={{ "--d": "700ms" } as React.CSSProperties}>
+            <Link
+              href={localePath(lang, "/villa")}
+              className="inline-flex h-12 items-center rounded-lg bg-white px-6 text-base font-semibold text-primary outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+            >
+              {t.common.bookNow}
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="kenapa" className="mx-auto w-full max-w-6xl px-4 pt-12">
+      <section aria-labelledby="kenapa" className="mx-auto w-full max-w-6xl px-4 pt-14">
         <h2 id="kenapa" className="sr-only">
           {t.home.whyTitle}
         </h2>
-        <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-3">
-          {t.home.why.map((item) => (
-            <li key={item.title} className="flex flex-col gap-1.5 border-t pt-4">
-              <h3 className="font-bold">{item.title}</h3>
-              <p className="text-muted-foreground">{item.text}</p>
-            </li>
-          ))}
+        <ul className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+          {t.home.why.map((item, i) => {
+            const Icon = WHY_ICONS[i] ?? CalendarCheck;
+            return (
+              <li
+                key={item.title}
+                className="why-card reveal group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-6"
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                <span className="why-icon flex size-11 items-center justify-center rounded-lg bg-open text-primary">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="text-lg font-bold tracking-[-0.01em]">{item.title}</h3>
+                <p className="leading-relaxed text-muted-foreground">{item.text}</p>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -92,7 +118,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           </Link>
         </div>
         <div className="mt-6">
-          <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
+          <Suspense fallback={<VillaGridSkeleton label={t.common.loading} />}>
             <FeaturedVillas lang={lang} />
           </Suspense>
         </div>
