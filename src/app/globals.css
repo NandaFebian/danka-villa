@@ -283,32 +283,7 @@ body:has(#hero) .site-header:not([data-solid]) {
   & .header-lang {
     border-color: rgb(255 255 255 / 0.45);
   }
-  & .header-book {
-    background-color: white;
-    color: var(--primary);
-  }
 }
-/* Tombol "Booking" di header, terlihat di setiap halaman publik. */
-.header-book {
-  display: inline-flex;
-  height: 2.5rem;
-  align-items: center;
-  border-radius: 999px;
-  padding-inline: 1rem;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  font-size: 0.875rem;
-  font-weight: 600;
-  outline: none;
-  transition: opacity 0.2s ease;
-  &:hover {
-    opacity: 0.9;
-  }
-  &:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
-  }
-}
-
 /* Label kecil di atas judul bagian (beranda). Di layer components agar
    utilitas seperti text-white/85 tetap bisa menimpa warnanya. */
 @layer components {

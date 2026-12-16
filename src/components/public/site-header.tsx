@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { SITE_NAME } from "@/lib/config";
-import { cn } from "@/lib/utils";
 import { localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { BrandMark } from "./brand-mark";
@@ -12,9 +11,7 @@ import { LangSwitcher } from "./lang-switcher";
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const links = [
-    // Di HP link Villa disembunyikan: tombol Booking sudah menuju halaman
-    // yang sama, dan nama situs butuh tempat.
-    { href: localePath(lang, "/villa"), label: t.nav.villas, className: "max-sm:hidden" },
+    { href: localePath(lang, "/villa"), label: t.nav.villas },
     { href: localePath(lang, "/faq"), label: t.nav.faq },
   ];
 
@@ -32,19 +29,16 @@ export function SiteHeader({ lang }: { lang: Lang }) {
       <nav aria-label={t.nav.menu} className="flex items-center gap-1 sm:gap-2">
         {links.map((link) =>
           active ? (
-            <HeaderLink key={link.href} href={link.href} className={link.className}>
+            <HeaderLink key={link.href} href={link.href}>
               {link.label}
             </HeaderLink>
           ) : (
-            <Link key={link.href} href={link.href} className={cn("header-link", link.className)}>
+            <Link key={link.href} href={link.href} className="header-link">
               {link.label}
             </Link>
           ),
         )}
         <LangSwitcher lang={lang} />
-        <Link href={localePath(lang, "/villa")} className="header-book ml-1">
-          {t.nav.book}
-        </Link>
       </nav>
     </div>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -19,6 +20,9 @@ export type StaffUser = {
  * dipakai layout dashboard dan nanti oleh Server Action.
  */
 export const getCurrentStaff = cache(async (): Promise<StaffUser | null> => {
+  // Supabase membaca Date.now() saat memeriksa kedaluwarsa sesi; sesi harus
+  // dicek per permintaan, jadi keluar dari prerender (termasuk runtime prefetch).
+  await io();
   const supabase = await createClient();
   const {
     data: { user },

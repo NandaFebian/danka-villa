@@ -96,9 +96,19 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           </section>
         </div>
 
-        <p className="mt-12 border-t border-background/15 pt-6 text-sm text-background/55">
-          © {SITE_NAME}. {t.footer.rights}
-        </p>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-background/15 pt-6 text-sm text-background/55">
+          <p>
+            © {SITE_NAME}. {t.footer.rights}
+          </p>
+          <Link
+            href="/dashboard/login"
+            prefetch={false}
+            rel="nofollow"
+            className="underline-offset-4 hover:text-background hover:underline"
+          >
+            {t.footer.staffLogin}
+          </Link>
+        </div>
       </div>
     </footer>
   );

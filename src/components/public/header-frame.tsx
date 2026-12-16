@@ -4,8 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
-
 /**
  * Bingkai header. Di halaman yang punya hero foto (`#hero`), header tampil
  * transparan di atas foto (CSS `body:has(#hero)` di globals.css) dan menjadi
@@ -39,19 +37,11 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
 }
 
 /** Link menu utama; halaman aktif diberi aria-current dan garis bawah. */
-export function HeaderLink({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: ReactNode;
-}) {
+export function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
   const pathname = usePathname();
   const active = pathname === href || pathname?.startsWith(`${href}/`);
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={cn("header-link", className)}>
+    <Link href={href} aria-current={active ? "page" : undefined} className="header-link">
       {children}
     </Link>
   );

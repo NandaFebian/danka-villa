@@ -26,7 +26,6 @@ const id = {
     switchLang: "English",
     switchLangLabel: "Ganti ke bahasa Inggris",
     menu: "Menu utama",
-    book: "Booking",
   },
   common: {
     bookNow: "Booking Sekarang",
@@ -167,6 +166,7 @@ const id = {
   footer: {
     tagline: "Booking langsung ke kami lewat WhatsApp.",
     rights: "Semua hak dilindungi.",
+    staffLogin: "Masuk staf",
     ctaTitle: "Mau cek tanggal atau tanya soal villa?",
     ctaButton: "Chat di WhatsApp",
     explore: "Jelajahi",
@@ -207,7 +207,6 @@ const en: Dictionary = {
     switchLang: "Bahasa Indonesia",
     switchLangLabel: "Switch to Indonesian",
     menu: "Main menu",
-    book: "Book",
   },
   common: {
     bookNow: "Book Now",
@@ -349,6 +348,7 @@ const en: Dictionary = {
   footer: {
     tagline: "Book directly with us on WhatsApp.",
     rights: "All rights reserved.",
+    staffLogin: "Staff login",
     ctaTitle: "Want to check dates or ask about a villa?",
     ctaButton: "Chat on WhatsApp",
     explore: "Explore",
