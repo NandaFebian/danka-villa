@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireOwner } from "@/lib/auth/session";
@@ -8,6 +8,7 @@ import { formValues, type FormState } from "@/lib/owner/forms";
 import { MAX_ALT, MAX_PHOTOS_PER_VILLA } from "@/lib/owner/photos";
 import { parseRateForm } from "@/lib/owner/rate-form";
 import { parseVillaForm } from "@/lib/owner/villa-form";
+import { VILLAS_TAG } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/server";
 import { VILLA_PHOTO_BUCKET } from "@/lib/villa-photos";
 
@@ -18,6 +19,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const FAILED = "Gagal menyimpan, coba lagi.";
 
 function refreshOwnerPages() {
+  updateTag(VILLAS_TAG);
   revalidatePath("/dashboard", "layout");
 }
 

@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 import { requireOwner } from "@/lib/auth/session";
 import { formValues, type FormState } from "@/lib/owner/forms";
 import { parseSettingsForm } from "@/lib/owner/settings-form";
+import { SETTINGS_TAG } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/server";
 
 // Simpan pengaturan website (PRD 9.2 /dashboard/pengaturan). Satu baris, id = 1.
@@ -19,6 +20,7 @@ export async function saveSettings(_prev: FormState, form: FormData): Promise<Fo
   if (error) return { message: "Gagal menyimpan, coba lagi.", values };
 
   // Banner "pengaturan belum diisi" di dashboard & tombol WA di website ikut berubah.
+  updateTag(SETTINGS_TAG);
   revalidatePath("/", "layout");
   return {
     ok: true,

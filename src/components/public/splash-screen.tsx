@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 
 /** Batas tunggu: splash tidak boleh menahan tamu lebih lama dari ini. */
-const MAX_WAIT_MS = 5000;
+const MAX_WAIT_MS = 1200;
 
 /**
- * Layar pembuka saat halaman publik pertama kali dibuka. Hilang setelah data
- * villa selesai dialirkan dan gambar di layar pertama selesai dimuat (event
- * `load`), atau paling lambat MAX_WAIT_MS. Tanpa JavaScript, CSS
+ * Layar pembuka saat halaman publik pertama kali dibuka. Hilang begitu foto
+ * hero pertama selesai dimuat (atau langsung jika halaman tanpa foto hero),
+ * paling lambat MAX_WAIT_MS. Tidak menunggu event `load`, karena itu ikut
+ * menunggu semua foto slideshow. Tanpa JavaScript, CSS
  * `.splash` memudarkannya sendiri (globals.css), jadi halaman tidak pernah
  * terkunci. Navigasi antarhalaman tidak memunculkannya lagi karena layout
  * tidak dirender ulang.
@@ -23,14 +24,17 @@ export function SplashScreen({ name, label }: { name: string; label: string }) {
       done = true;
       setState("leaving");
     };
-    if (document.readyState === "complete") {
+    const heroImg = document.querySelector<HTMLImageElement>("#hero img");
+    if (!heroImg || heroImg.complete) {
       const id = setTimeout(finish, 0);
       return () => clearTimeout(id);
     }
-    window.addEventListener("load", finish, { once: true });
+    heroImg.addEventListener("load", finish, { once: true });
+    heroImg.addEventListener("error", finish, { once: true });
     const timer = setTimeout(finish, MAX_WAIT_MS);
     return () => {
-      window.removeEventListener("load", finish);
+      heroImg.removeEventListener("load", finish);
+      heroImg.removeEventListener("error", finish);
       clearTimeout(timer);
     };
   }, []);

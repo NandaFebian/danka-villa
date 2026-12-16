@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -68,9 +69,19 @@ type VillaRow = {
   sort_order: number;
 };
 
+/**
+ * Tag cache data publik. Server Action owner memanggil `updateTag` dengan tag
+ * ini setelah menyimpan, jadi website langsung memakai data baru. cacheLife
+ * "hours" jadi jaring pengaman untuk perubahan di luar dashboard (Supabase
+ * Studio, skrip unggah foto).
+ */
+export const VILLAS_TAG = "villas";
+export const SETTINGS_TAG = "settings";
+
 async function loadVillas(filter?: { slug: string }): Promise<PublicVilla[]> {
-  // Selalu dibaca saat permintaan, tidak pernah ikut dibekukan saat build.
-  await connection();
+  "use cache";
+  cacheLife("hours");
+  cacheTag(VILLAS_TAG);
   const supabase = createPublicClient();
 
   let query = supabase
@@ -160,7 +171,9 @@ export const getVillaBySlug = cache(async (slug: string): Promise<PublicVilla | 
 
 /** Pengaturan situs; null jika baris pengaturan belum ada. */
 export const getSettings = cache(async (): Promise<PublicSettings | null> => {
-  await connection();
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SETTINGS_TAG);
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("settings")
