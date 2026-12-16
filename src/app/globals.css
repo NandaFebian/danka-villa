@@ -283,60 +283,86 @@ body:has(#hero) .site-header:not([data-solid]) {
   & .header-lang {
     border-color: rgb(255 255 255 / 0.45);
   }
+  & .header-book {
+    background-color: white;
+    color: var(--primary);
+  }
+}
+/* Tombol "Booking" di header, terlihat di setiap halaman publik. */
+.header-book {
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: center;
+  border-radius: 999px;
+  padding-inline: 1rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  outline: none;
+  transition: opacity 0.2s ease;
+  &:hover {
+    opacity: 0.9;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
 }
 
-/* Kartu keunggulan di beranda: garis aksen tumbuh dari kiri dan ikon
-   berganti warna saat disorot. Gerak hanya tanpa preferensi gerak dikurangi. */
-.why-card {
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: var(--primary);
-    transform-origin: left;
-    scale: 0 1;
+/* Label kecil di atas judul bagian (beranda). Di layer components agar
+   utilitas seperti text-white/85 tetap bisa menimpa warnanya. */
+@layer components {
+  .eyebrow {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
-  & .why-icon {
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease;
-  }
-  &:hover {
-    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
-    box-shadow: 0 12px 28px -18px color-mix(in oklab, var(--foreground) 45%, transparent);
-    &::before {
-      scale: 1 1;
+}
+
+/* Link ajakan bergaris panah; panah memanjang saat disorot. Di layer
+   components agar utilitas (sm:hidden, margin) bisa menimpa display-nya. */
+@layer components {
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 2px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    outline: none;
+    &::after {
+      content: "";
+      width: 2.5rem;
+      height: 0.6rem;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5h38M34 1l4 4-4 4' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E")
+        right / 100% 100% no-repeat;
+      transition: width 0.3s ease;
     }
-    & .why-icon {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
+    &:hover::after {
+      width: 3.5rem;
+    }
+    &:focus-visible {
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
     }
   }
+}
+
+/* Judul bagian muncul pelan saat masuk layar. Hanya browser yang mendukung
+   scroll-driven animation dan tanpa preferensi gerak dikurangi; selain itu
+   langsung tampil. */
+@supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-color 0.25s ease,
-      box-shadow 0.25s ease,
-      translate 0.3s cubic-bezier(0.2, 0.75, 0.2, 1);
-    &::before {
-      transition: scale 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
-    }
-    & .why-icon svg {
-      transition: rotate 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
-    }
-    &:hover {
-      translate: 0 -4px;
-      & .why-icon svg {
-        rotate: -8deg;
-      }
-    }
-  }
-  @media (hover: none) {
-    &:hover {
-      translate: none;
+    .reveal {
+      animation: hero-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
     }
   }
 }

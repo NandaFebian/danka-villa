@@ -7,6 +7,7 @@ import { fontClassName } from "../fonts";
 import { FloatingWhatsapp } from "@/components/public/floating-whatsapp";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
+import { SmoothScroll } from "@/components/public/smooth-scroll";
 import { SplashScreen } from "@/components/public/splash-screen";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { HTML_LANG, isLang, LANGS } from "@/lib/i18n/config";
@@ -42,6 +43,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
     <html lang={HTML_LANG[lang]} className={`${fontClassName} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SplashScreen name={SITE_NAME} label={getDictionary(lang).common.loading} />
+        <SmoothScroll />
         <a
           href="#konten"
           className="sr-only rounded-md bg-background px-4 py-3 font-medium shadow focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"

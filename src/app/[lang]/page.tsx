@@ -1,5 +1,6 @@
-import { CalendarCheck, MessageCircle, Star, UserRoundCheck } from "lucide-react";
+import { Star } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
@@ -14,7 +15,8 @@ import { VillaCard } from "@/components/public/villa-card";
 import { getFaq, getLocation, getReviews } from "@/lib/content";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { formatShortDate } from "@/lib/i18n/format";
+import { formatRupiah, formatShortDate } from "@/lib/i18n/format";
+import { startingPrice } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { getSettings, listVillas } from "@/lib/public-data";
 import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/seo";
@@ -22,8 +24,6 @@ import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/se
 // Beranda (F-01, 9.2): hero, keunggulan, villa unggulan, lokasi, ulasan,
 // FAQ singkat. Tombol WA mengambang ada di layout.
 
-// Ikon tiga keunggulan, urut sama dengan `home.why` di kamus.
-const WHY_ICONS = [CalendarCheck, MessageCircle, UserRoundCheck];
 
 const FEATURED_COUNT = 3;
 
@@ -86,34 +86,26 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section aria-labelledby="kenapa" className="mx-auto w-full max-w-6xl px-4 pt-14">
-        <h2 id="kenapa" className="sr-only">
-          {t.home.whyTitle}
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {t.home.why.map((item, i) => {
-            const Icon = WHY_ICONS[i] ?? CalendarCheck;
-            return (
-              <li
-                key={item.title}
-                className="why-card reveal group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-6"
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                <span className="why-icon flex size-11 items-center justify-center rounded-lg bg-open text-primary">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <h3 className="text-lg font-bold tracking-[-0.01em]">{item.title}</h3>
-                <p className="leading-relaxed text-muted-foreground">{item.text}</p>
-              </li>
-            );
-          })}
-        </ul>
+      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-20 pb-4 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        <div className="reveal">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            <span className="eyebrow">{t.home.introEyebrow}</span>
+            {t.home.introTitle}
+          </h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{t.home.introText}</p>
+        </div>
+        <Suspense fallback={null}>
+          <VillaFacts lang={lang} />
+        </Suspense>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.featuredTitle}</h2>
-          <Link href={localePath(lang, "/villa")} className="shrink-0 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+            <span className="eyebrow">{t.home.featuredEyebrow}</span>
+            {t.home.featuredTitle}
+          </h2>
+          <Link href={localePath(lang, "/villa")} className="arrow-link shrink-0 text-primary max-sm:hidden">
             {t.common.seeVillas}
           </Link>
         </div>
@@ -122,10 +114,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <FeaturedVillas lang={lang} />
           </Suspense>
         </div>
+        <Link href={localePath(lang, "/villa")} className="arrow-link mt-8 text-primary sm:hidden">
+          {t.common.seeVillas}
+        </Link>
       </section>
 
       <LocationSection lang={lang} />
       <ReviewsSection lang={lang} />
+      <Suspense fallback={null}>
+        <BookingBand lang={lang} />
+      </Suspense>
       <FaqPreview lang={lang} />
       <Suspense fallback={null}>
         <BusinessStructuredData lang={lang} />
@@ -165,6 +163,34 @@ async function BusinessStructuredData({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Fakta singkat di blok pembuka, dihitung dari data villa (jumlah villa,
+ * kapasitas terbesar, harga termurah). Gagal dimuat atau belum ada villa:
+ * tidak tampil.
+ */
+async function VillaFacts({ lang }: { lang: Lang }) {
+  const dict = getDictionary(lang);
+  const t = dict.home;
+  const villas = await listVillas().catch(() => []);
+  if (villas.length === 0) return null;
+  const facts = [
+    { label: t.factVillas, value: t.factVillasValue(villas.length) },
+    { label: t.factGuests, value: t.factGuestsValue(Math.max(...villas.map((v) => v.capacity))) },
+    { label: t.factPrice, value: `${formatRupiah(Math.min(...villas.map(startingPrice)))} ${dict.common.perNight}` },
+    { label: t.factBooking, value: t.factBookingValue },
+  ];
+  return (
+    <dl className="reveal grid grid-cols-2 gap-x-8 self-end">
+      {facts.map((fact) => (
+        <div key={fact.label} className="border-t py-4">
+          <dt className="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">{fact.label}</dt>
+          <dd className="mt-1 text-lg font-bold tracking-tight">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 async function FeaturedVillas({ lang }: { lang: Lang }) {
   let villas;
   try {
@@ -200,7 +226,10 @@ function LocationSection({ lang }: { lang: Lang }) {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-16">
-      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.locationTitle}</h2>
+      <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+        <span className="eyebrow">{t.home.locationEyebrow}</span>
+        {t.home.locationTitle}
+      </h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           {location.address ? <p className="text-lg">{location.address}</p> : null}
@@ -248,7 +277,10 @@ function ReviewsSection({ lang }: { lang: Lang }) {
   return (
     <section className="border-y bg-card">
       <div className="mx-auto w-full max-w-6xl px-4 py-16">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.reviewsTitle}</h2>
+        <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+          <span className="eyebrow">{t.home.reviewsEyebrow}</span>
+          {t.home.reviewsTitle}
+        </h2>
         <ul className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review, i) => (
             <li key={i} className="flex flex-col gap-3">
@@ -274,6 +306,38 @@ function ReviewsSection({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Pita foto selebar layar sebelum FAQ: foto kedua villa pertama (foto
+ * pertama sudah dipakai hero), ajakan booking, dan satu tombol. Tanpa foto
+ * pita tidak tampil.
+ */
+async function BookingBand({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const villas = await listVillas().catch(() => []);
+  const photos = villas.flatMap((v) => v.photos);
+  const photo = photos[1] ?? photos[0];
+  if (!photo) return null;
+
+  return (
+    <section className="relative isolate flex min-h-[28rem] items-center justify-center overflow-hidden px-4 py-20 text-center text-white">
+      <Image src={photo.url} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <div className="absolute inset-0 -z-10 bg-black/45" aria-hidden />
+      <div className="reveal flex max-w-2xl flex-col items-center gap-6">
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          <span className="eyebrow text-white/85">{t.home.bandEyebrow}</span>
+          {t.home.bandTitle}
+        </h2>
+        <Link
+          href={localePath(lang, "/villa")}
+          className="inline-flex h-12 items-center rounded-full bg-white px-7 text-base font-semibold text-primary outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+        >
+          {t.common.bookNow}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 async function FaqPreview({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const faq = (await getFaq(lang)).slice(0, 3);
@@ -281,11 +345,14 @@ async function FaqPreview({ lang }: { lang: Lang }) {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-16">
-      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.home.faqTitle}</h2>
+      <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+        <span className="eyebrow">{t.home.faqEyebrow}</span>
+        {t.home.faqTitle}
+      </h2>
       <div className="mt-6">
         <FaqList items={faq} />
       </div>
-      <Link href={localePath(lang, "/faq")} className="mt-6 inline-block font-semibold text-primary underline underline-offset-4">
+      <Link href={localePath(lang, "/faq")} className="arrow-link mt-8 text-primary">
         {t.home.faqMore}
       </Link>
     </section>
