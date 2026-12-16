@@ -354,34 +354,22 @@ body:has(#hero) .site-header:not([data-solid]) {
   }
 }
 
-/* Judul bagian muncul pelan saat masuk layar. Hanya browser yang mendukung
-   scroll-driven animation dan tanpa preferensi gerak dikurangi; selain itu
-   langsung tampil. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: hero-fade-up linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 60%;
-    }
-  }
-}
-
-/* Muncul saat digulir ke layar (scroll-driven). Browser tanpa dukungan
-   menampilkannya langsung tanpa animasi. */
+/* Muncul saat digulir ke layar (scroll-driven). Rentangnya panjang (dari
+   mulai masuk sampai 45% melintasi layar) agar naiknya pelan mengikuti
+   scroll. Browser tanpa dukungan menampilkannya langsung tanpa animasi. */
 .reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       animation: reveal-up linear both;
       animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 12%) entry calc(70% + var(--i, 0) * 12%);
+      animation-range: entry calc(var(--i, 0) * 8%) cover calc(45% + var(--i, 0) * 8%);
     }
   }
 }
 @keyframes reveal-up {
   from {
     opacity: 0;
-    translate: 0 1.5rem;
+    translate: 0 2.5rem;
   }
 }
 
@@ -417,5 +405,42 @@ body:has(#hero) .site-header:not([data-solid]) {
 @keyframes hero-progress {
   from {
     scale: 0 1;
+  }
+}
+
+/* Tombol WhatsApp mengambang (components/public/floating-whatsapp.tsx):
+   diam hanya ikon bulat; saat disorot atau fokus keyboard melebar dan teks
+   muncul. Lebar teks dianimasikan lewat grid-template-columns 0fr ke 1fr. */
+.wa-fab {
+  & .wa-fab-label {
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-columns 0.35s cubic-bezier(0.2, 0.75, 0.2, 1),
+      opacity 0.2s ease,
+      margin 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+    & > span {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+  @media (hover: hover) {
+    &:hover .wa-fab-label {
+      grid-template-columns: 1fr;
+      opacity: 1;
+      margin-inline-start: 0.5rem;
+      transition-delay: 0s, 0.1s, 0s;
+    }
+  }
+  &:focus-visible .wa-fab-label {
+    grid-template-columns: 1fr;
+    opacity: 1;
+    margin-inline-start: 0.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .wa-fab-label {
+      transition: none;
+    }
   }
 }
