@@ -1,3 +1,4 @@
+import { SettingsSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { SettingsForm } from "@/components/owner/settings-form";
@@ -12,7 +13,7 @@ export default function SettingsPage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Pengaturan</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<SettingsSkeleton />}>
         <SettingsLoader />
       </Suspense>
     </section>

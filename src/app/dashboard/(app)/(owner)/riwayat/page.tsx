@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
+import { HistorySkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { MonthNav } from "@/components/owner/month-nav";
@@ -23,7 +24,7 @@ export default function HistoryPage({ searchParams }: PageProps<"/dashboard/riwa
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Riwayat perubahan</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<HistorySkeleton />}>
         <History searchParams={searchParams} />
       </Suspense>
     </section>

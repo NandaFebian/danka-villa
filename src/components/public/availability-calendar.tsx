@@ -126,7 +126,7 @@ export function AvailabilityCalendar({
               className={cn(
                 "flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-12 sm:text-base",
                 !loaded
-                  ? "animate-pulse bg-muted text-muted-foreground"
+                  ? "skeleton text-transparent"
                   : past
                     ? "text-muted-foreground/50"
                     : CELL_CLASS[status],

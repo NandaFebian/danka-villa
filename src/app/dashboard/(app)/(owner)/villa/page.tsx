@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { VillaListSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export default function VillaListPage() {
           <Plus aria-hidden /> Tambah villa
         </Link>
       </div>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<VillaListSkeleton />}>
         <VillaList />
       </Suspense>
     </section>

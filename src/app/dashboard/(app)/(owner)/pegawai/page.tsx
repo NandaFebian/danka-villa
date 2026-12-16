@@ -1,3 +1,4 @@
+import { StaffListSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { StaffManager } from "@/components/owner/staff-manager";
@@ -15,7 +16,7 @@ export default function StaffPage() {
       <p className="text-muted-foreground">
         Pegawai login dengan email dan password yang Anda buat di sini. Pegawai hanya bisa mengubah kalender.
       </p>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<StaffListSkeleton />}>
         <StaffLoader />
       </Suspense>
     </section>

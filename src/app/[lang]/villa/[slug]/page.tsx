@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { BookingPanel } from "@/components/public/booking-panel";
 import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
+import { VillaDetailSkeleton } from "@/components/public/skeletons";
 import { VillaPhoto } from "@/components/public/villa-photo";
 import { parseStayQuery } from "@/lib/booking";
 import { todayIn } from "@/lib/calendar/dates";
@@ -40,7 +41,7 @@ export async function generateMetadata({
 export default function VillaDetailPage({ params, searchParams }: PageProps<"/[lang]/villa/[slug]">) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" aria-busy />}>
+      <Suspense fallback={<VillaDetailSkeleton label="Memuat… / Loading…" />}>
         <VillaDetail params={params} searchParams={searchParams} />
       </Suspense>
     </div>

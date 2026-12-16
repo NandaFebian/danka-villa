@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShellSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense, type ReactNode } from "react";
 
 import { NavLink } from "@/components/dashboard/nav-link";
@@ -26,7 +27,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <Suspense
-        fallback={<p className="p-6 text-sm text-muted-foreground">Memuat…</p>}
+        fallback={<ShellSkeleton />}
       >
         <StaffShell>{children}</StaffShell>
       </Suspense>

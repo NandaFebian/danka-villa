@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { ComingSoon } from "@/components/public/coming-soon";
 import { LoadError } from "@/components/public/load-error";
+import { VillaResultsSkeleton } from "@/components/public/skeletons";
 import { VillaCard } from "@/components/public/villa-card";
 import {
   parseStayQuery,
@@ -50,7 +51,7 @@ export default async function VillasPage({ params, searchParams }: PageProps<"/[
     <div className="mx-auto w-full max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.villas.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t.villas.intro}</p>
-      <Suspense fallback={<p className="mt-8 text-muted-foreground">{t.common.loading}</p>}>
+      <Suspense fallback={<VillaResultsSkeleton label={t.common.loading} />}>
         <VillaResults lang={lang} searchParams={searchParams} />
       </Suspense>
     </div>

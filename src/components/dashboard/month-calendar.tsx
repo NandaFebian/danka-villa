@@ -116,7 +116,7 @@ export function MonthCalendar({
               onClick={() => onTap(date)}
               className={cn(
                 "relative flex h-12 items-center justify-center rounded-md text-base font-semibold tabular-nums outline-none transition-shadow focus-visible:ring-[3px] focus-visible:ring-sky-300",
-                loaded ? STATUS_CELL_CLASS[status] : "animate-pulse bg-muted text-muted-foreground",
+                loaded ? STATUS_CELL_CLASS[status] : "skeleton text-transparent",
                 outOfRange && "opacity-30",
                 isToday && "inset-ring-[3px] inset-ring-black dark:inset-ring-white",
                 selected && "z-10 ring-[3px] ring-sky-500 ring-offset-2 ring-offset-background",

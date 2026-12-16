@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { SummarySkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { MonthNav } from "@/components/owner/month-nav";
@@ -18,7 +19,7 @@ export default function SummaryPage({ searchParams }: PageProps<"/dashboard/ring
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Ringkasan bulanan</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<SummarySkeleton />}>
         <Summary searchParams={searchParams} />
       </Suspense>
     </section>

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense, type ReactNode } from "react";
 
 import { requireOwner } from "@/lib/auth/session";
@@ -5,7 +6,7 @@ import { requireOwner } from "@/lib/auth/session";
 // Halaman khusus owner. Pegawai sudah dialihkan oleh proxy; ini pemeriksaan kedua.
 export default function OwnerLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <OwnerGate>{children}</OwnerGate>
     </Suspense>
   );

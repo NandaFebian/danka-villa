@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { StaffCalendarSkeleton } from "@/components/dashboard/skeletons";
 import { Suspense } from "react";
 
 import { StaffCalendar } from "@/components/dashboard/staff-calendar";
@@ -14,7 +15,7 @@ export default function DashboardHome() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Kalender villa</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Memuat…</p>}>
+      <Suspense fallback={<StaffCalendarSkeleton />}>
         <CalendarLoader />
       </Suspense>
     </section>
