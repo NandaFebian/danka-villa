@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 
 import { ComingSoon } from "@/components/public/coming-soon";
 import { LoadError } from "@/components/public/load-error";
@@ -27,6 +26,7 @@ import {
   type PublicVilla,
 } from "@/lib/public-data";
 import { publicPageMetadata } from "@/lib/seo";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/villa">): Promise<Metadata> {
   const { lang } = await params;
@@ -51,9 +51,9 @@ export default async function VillasPage({ params, searchParams }: PageProps<"/[
     <div className="mx-auto w-full max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.villas.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t.villas.intro}</p>
-      <Suspense fallback={<VillaResultsSkeleton label={t.common.loading} />}>
+      <SuspenseReveal fallback={<VillaResultsSkeleton label={t.common.loading} />}>
         <VillaResults lang={lang} searchParams={searchParams} />
-      </Suspense>
+      </SuspenseReveal>
     </div>
   );
 }

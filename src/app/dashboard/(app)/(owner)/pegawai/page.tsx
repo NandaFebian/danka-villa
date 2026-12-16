@@ -1,5 +1,4 @@
 import { StaffListSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { StaffManager } from "@/components/owner/staff-manager";
 import { requireOwner } from "@/lib/auth/session";
@@ -7,6 +6,7 @@ import { listStaffAccounts } from "@/lib/auth/staff-accounts";
 import { NO_ADMIN_KEY } from "@/lib/owner/staff-form";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createStaff, resetPassword, setActive } from "./actions";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Akun pegawai (PRD 9.2 /dashboard/pegawai): tambah, ganti password, nonaktifkan.
 export default function StaffPage() {
@@ -16,9 +16,9 @@ export default function StaffPage() {
       <p className="text-muted-foreground">
         Pegawai login dengan email dan password yang Anda buat di sini. Pegawai hanya bisa mengubah kalender.
       </p>
-      <Suspense fallback={<StaffListSkeleton />}>
+      <SuspenseReveal fallback={<StaffListSkeleton />}>
         <StaffLoader />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

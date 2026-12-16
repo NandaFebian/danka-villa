@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 
 import { BookingPanel } from "@/components/public/booking-panel";
 import { JsonLd } from "@/components/public/json-ld";
@@ -18,6 +17,7 @@ import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getSettings, getVillaBySlug, type PublicVilla } from "@/lib/public-data";
 import { internationalPhone, metaDescription, publicPageMetadata, villaJsonLd } from "@/lib/seo";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 export async function generateMetadata({
   params,
@@ -41,9 +41,9 @@ export async function generateMetadata({
 export default function VillaDetailPage({ params, searchParams }: PageProps<"/[lang]/villa/[slug]">) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <Suspense fallback={<VillaDetailSkeleton label="Memuat… / Loading…" />}>
+      <SuspenseReveal fallback={<VillaDetailSkeleton label="Memuat… / Loading…" />}>
         <VillaDetail params={params} searchParams={searchParams} />
-      </Suspense>
+      </SuspenseReveal>
     </div>
   );
 }

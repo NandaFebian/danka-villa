@@ -45,7 +45,13 @@ const id = {
     whatsappFloating: "Tanya lewat WhatsApp",
   },
   home: {
-    heroTitle: "Liburan tenang, tanggal kosong langsung kelihatan",
+    heroTitle: "Liburan lebih tenang,",
+    heroPhrases: [
+      "tanpa perlu terburu-buru.",
+      "bersama orang tersayang.",
+      "dengan villa pilihanmu.",
+      "dimulai dari sini.",
+    ],
     heroText:
       "Lihat malam yang masih kosong di setiap villa, pilih tanggal, lalu kirim pesan booking ke kami lewat WhatsApp.",
     introEyebrow: "Selamat datang",
@@ -226,7 +232,13 @@ const en: Dictionary = {
     whatsappFloating: "Ask on WhatsApp",
   },
   home: {
-    heroTitle: "A quiet getaway, with open dates in plain sight",
+    heroTitle: "A calmer getaway,",
+    heroPhrases: [
+      "with no need to rush.",
+      "with the people you love.",
+      "in the villa you choose.",
+      "starting right here.",
+    ],
     heroText:
       "See which nights are still open at each villa, pick your dates, then send us your booking on WhatsApp.",
     introEyebrow: "Welcome",

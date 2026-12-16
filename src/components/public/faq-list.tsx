@@ -8,7 +8,7 @@ export function FaqList({ items, openFirst = false }: { items: FaqItem[]; openFi
   return (
     <div className="border-t">
       {items.map((item, i) => (
-        <details key={i} className="group border-b" open={openFirst && i === 0}>
+        <details key={i} className="faq-item group border-b" open={openFirst && i === 0}>
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
             {item.question}
             <Plus

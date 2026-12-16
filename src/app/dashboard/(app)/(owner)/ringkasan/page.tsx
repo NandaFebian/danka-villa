@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { SummarySkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { MonthNav } from "@/components/owner/month-nav";
 import { requireOwner } from "@/lib/auth/session";
@@ -10,6 +9,7 @@ import { VILLA_TIMEZONE } from "@/lib/config";
 import { toMonthSummary, type VillaSummary } from "@/lib/owner/summary";
 import { parseMonthParam } from "@/lib/owner/time";
 import { createClient } from "@/lib/supabase/server";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Ringkasan bulanan (PRD 9.2 /dashboard/ringkasan): per villa, malam Sudah
 // Dipesan (total & per sumber) dan klik WhatsApp. Dihitung di database
@@ -19,9 +19,9 @@ export default function SummaryPage({ searchParams }: PageProps<"/dashboard/ring
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Ringkasan bulanan</h1>
-      <Suspense fallback={<SummarySkeleton />}>
+      <SuspenseReveal fallback={<SummarySkeleton />}>
         <Summary searchParams={searchParams} />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

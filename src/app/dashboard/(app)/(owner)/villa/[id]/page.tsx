@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EditVillaSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 import { PhotoManager } from "@/components/owner/photo-manager";
 import { RateManager } from "@/components/owner/rate-manager";
@@ -30,9 +30,9 @@ export default function EditVillaPage({ params, searchParams }: PageProps<"/dash
       <Link href="/dashboard/villa" className="text-sm underline underline-offset-4">
         ← Kembali ke daftar villa
       </Link>
-      <Suspense fallback={<EditVillaSkeleton />}>
+      <SuspenseReveal fallback={<EditVillaSkeleton />}>
         <EditVilla params={params} searchParams={searchParams} />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

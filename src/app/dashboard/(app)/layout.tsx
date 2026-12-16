@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShellSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { NavLink } from "@/components/dashboard/nav-link";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { isValidWhatsappNumber } from "@/lib/whatsapp";
 import { logout } from "../login/actions";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -26,11 +27,11 @@ const OWNER_LINKS = [
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <Suspense
+      <SuspenseReveal
         fallback={<ShellSkeleton />}
       >
         <StaffShell>{children}</StaffShell>
-      </Suspense>
+      </SuspenseReveal>
     </div>
   );
 }

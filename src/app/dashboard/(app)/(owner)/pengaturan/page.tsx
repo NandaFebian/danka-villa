@@ -1,5 +1,4 @@
 import { SettingsSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { SettingsForm } from "@/components/owner/settings-form";
 import { requireOwner } from "@/lib/auth/session";
@@ -7,15 +6,16 @@ import { SITE_URL } from "@/lib/config";
 import { DEFAULT_TEMPLATES } from "@/lib/owner/settings-form";
 import { createClient } from "@/lib/supabase/server";
 import { saveSettings } from "./actions";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Pengaturan website (PRD 9.2): nama website, nomor WA, template ID/EN + pratinjau.
 export default function SettingsPage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Pengaturan</h1>
-      <Suspense fallback={<SettingsSkeleton />}>
+      <SuspenseReveal fallback={<SettingsSkeleton />}>
         <SettingsLoader />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

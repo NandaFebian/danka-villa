@@ -1,6 +1,5 @@
 import { io } from "next/cache";
 import { StaffCalendarSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { StaffCalendar } from "@/components/dashboard/staff-calendar";
 import type { DashboardVilla } from "@/components/dashboard/villa-picker";
@@ -9,15 +8,16 @@ import { todayIn } from "@/lib/calendar/dates";
 import { VILLA_TIMEZONE } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { VILLA_PHOTO_BUCKET } from "@/lib/villa-photos";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Layar utama pegawai (PRD 4.4, 9.6): pilih villa → kalender → tiga tombol status.
 export default function DashboardHome() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Kalender villa</h1>
-      <Suspense fallback={<StaffCalendarSkeleton />}>
+      <SuspenseReveal fallback={<StaffCalendarSkeleton />}>
         <CalendarLoader />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

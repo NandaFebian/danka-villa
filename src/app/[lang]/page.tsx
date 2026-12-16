@@ -20,6 +20,8 @@ import { startingPrice } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { getSettings, listVillas } from "@/lib/public-data";
 import { businessJsonLd, internationalPhone, publicPageMetadata } from "@/lib/seo";
+import { Typewriter } from "@/components/public/typewriter";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Beranda (F-01, 9.2): hero, keunggulan, villa unggulan, lokasi, ulasan,
 // FAQ singkat. Tombol WA mengambang ada di layout.
@@ -67,7 +69,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 </span>
                 {i < words.length - 1 ? " " : null}
               </Fragment>
-            ))}
+            ))}{" "}
+            <span className="hero-fade block" style={{ "--d": "450ms" } as React.CSSProperties}>
+              <Typewriter phrases={t.home.heroPhrases} />
+            </span>
           </h1>
           <p
             className="hero-fade max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl"
@@ -110,9 +115,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           </Link>
         </div>
         <div className="mt-6">
-          <Suspense fallback={<VillaGridSkeleton label={t.common.loading} />}>
+          <SuspenseReveal fallback={<VillaGridSkeleton label={t.common.loading} />}>
             <FeaturedVillas lang={lang} />
-          </Suspense>
+          </SuspenseReveal>
         </div>
         <Link href={localePath(lang, "/villa")} className="arrow-link mt-8 text-primary sm:hidden">
           {t.common.seeVillas}

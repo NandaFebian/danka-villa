@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
 import { HistorySkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { MonthNav } from "@/components/owner/month-nav";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { VILLA_TIMEZONE } from "@/lib/config";
 import { formatDateRuns, groupHistory, type LogRow } from "@/lib/owner/history";
 import { formatDateTime, monthBoundsIso, monthParam, parseMonthParam } from "@/lib/owner/time";
 import { createClient } from "@/lib/supabase/server";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Riwayat perubahan status (PRD 9.2 /dashboard/riwayat): villa, tanggal,
 // dari → ke, oleh siapa, kapan; filter villa & bulan (bulan saat diubah).
@@ -24,9 +24,9 @@ export default function HistoryPage({ searchParams }: PageProps<"/dashboard/riwa
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Riwayat perubahan</h1>
-      <Suspense fallback={<HistorySkeleton />}>
+      <SuspenseReveal fallback={<HistorySkeleton />}>
         <History searchParams={searchParams} />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }

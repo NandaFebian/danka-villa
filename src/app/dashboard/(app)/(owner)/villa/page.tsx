@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { VillaListSkeleton } from "@/components/dashboard/skeletons";
-import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { requireOwner } from "@/lib/auth/session";
@@ -9,6 +8,7 @@ import { formatRupiah } from "@/lib/i18n/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { VILLA_PHOTO_BUCKET } from "@/lib/villa-photos";
+import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 // Daftar villa untuk owner (PRD 9.2 /dashboard/villa). Kartu, bukan tabel (9.6).
 export default function VillaListPage() {
@@ -20,9 +20,9 @@ export default function VillaListPage() {
           <Plus aria-hidden /> Tambah villa
         </Link>
       </div>
-      <Suspense fallback={<VillaListSkeleton />}>
+      <SuspenseReveal fallback={<VillaListSkeleton />}>
         <VillaList />
-      </Suspense>
+      </SuspenseReveal>
     </section>
   );
 }
