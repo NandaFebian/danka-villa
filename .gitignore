@@ -49,3 +49,10 @@ next-env.d.ts
 # Foto mentah villa (diunggah ke Supabase Storage, tidak di-commit)
 /images/
 
+
+# Catatan & dokumen pengembangan (hanya lokal, tidak di-commit)
+/AGENTS.md
+/CLAUDE.md
+/DECISIONS.md
+/docs/
+/.claude/
