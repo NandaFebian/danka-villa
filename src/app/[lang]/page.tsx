@@ -50,7 +50,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <section
         id="hero"
-        className="relative isolate -mt-16 flex min-h-[min(48rem,100svh)] items-end overflow-hidden bg-primary text-white"
+        className="relative isolate -mt-16 flex min-h-svh items-end overflow-hidden bg-primary text-white"
       >
         <Suspense fallback={null}>
           <HeroBackground lang={lang} />
