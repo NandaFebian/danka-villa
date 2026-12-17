@@ -36,7 +36,7 @@ export function VillaCard({
           noPhotoLabel={t.common.noPhoto}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           preload={preload}
-          className="aspect-[4/3] w-full rounded-xl"
+          className="aspect-[4/3] w-full rounded-xl shadow-sm transition-shadow duration-300 group-hover:shadow-lg [&_img]:motion-safe:transition-transform [&_img]:motion-safe:duration-700 [&_img]:motion-safe:ease-out motion-safe:group-hover:[&_img]:scale-105"
         />
         <div className="flex flex-1 flex-col gap-1.5">
           <h3 className="text-lg font-bold underline-offset-4 group-hover:underline">{villa.name}</h3>
@@ -50,9 +50,9 @@ export function VillaCard({
               {t.common.bedrooms(villa.bedrooms)}
             </li>
           </ul>
-          <p className="mt-auto pt-1">
+          <p className="mt-auto border-t pt-2.5">
             <span className="text-sm text-muted-foreground">{t.common.startingFrom} </span>
-            <span className="text-lg font-bold tabular-nums">{formatRupiah(startingPrice(villa))}</span>
+            <span className="text-xl font-extrabold tracking-tight text-primary tabular-nums">{formatRupiah(startingPrice(villa))}</span>
             <span className="text-sm text-muted-foreground"> {t.common.perNight}</span>
           </p>
           {extra}

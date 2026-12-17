@@ -183,7 +183,7 @@
   transition:
     opacity 0.5s ease,
     visibility 0s linear 0.5s;
-  animation: splash-auto-out 0.4s ease 2s forwards;
+  animation: splash-auto-out 0.4s ease 1.2s forwards;
   &[data-leaving] {
     opacity: 0;
     visibility: hidden;

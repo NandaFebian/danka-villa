@@ -45,6 +45,13 @@ export function HeroSlideshow({
 
   const current = slides[index];
 
+  // Hanya slide yang sedang tampil, berikutnya (disiapkan untuk crossfade), dan
+  // yang sudah pernah tampil yang memuat <Image>; sisanya cukup wrapper kosong
+  // supaya semua foto tidak diunduh sekaligus dan menyaingi gambar LCP.
+  const [seen, setSeen] = useState<number[]>([0]);
+  if (!seen.includes(index)) setSeen([...seen, index]);
+  const nextIndex = (index + 1) % slides.length;
+
   return (
     <>
       <div className="hero-slides absolute inset-0 overflow-hidden" data-paused={paused || undefined} aria-hidden>
@@ -54,15 +61,17 @@ export function HeroSlideshow({
             className="hero-slide absolute inset-0 opacity-0 transition-opacity duration-[1400ms] ease-in-out data-active:opacity-100"
             data-active={i === index || undefined}
           >
-            <Image
-              src={slide.url}
-              alt=""
-              fill
-              sizes="100vw"
-              preload={i === 0}
-              loading={i === 0 ? undefined : "lazy"}
-              className="object-cover"
-            />
+            {i === index || i === nextIndex || seen.includes(i) ? (
+              <Image
+                src={slide.url}
+                alt=""
+                fill
+                sizes="100vw"
+                preload={i === 0}
+                loading={i === 0 ? undefined : "lazy"}
+                className="object-cover"
+              />
+            ) : null}
           </div>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -80,13 +80,29 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           >
             {t.home.heroText}
           </p>
-          <div className="hero-fade" style={{ "--d": "700ms" } as React.CSSProperties}>
-            <Link
-              href={localePath(lang, "/villa")}
-              className="inline-flex h-12 items-center rounded-lg bg-white px-6 text-base font-semibold text-primary outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
-            >
-              {t.common.bookNow}
-            </Link>
+          <div className="hero-fade flex flex-col gap-5" style={{ "--d": "700ms" } as React.CSSProperties}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={localePath(lang, "/villa")}
+                className="inline-flex h-12 items-center rounded-lg bg-white px-6 text-base font-semibold text-primary outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+              >
+                {t.common.bookNow}
+              </Link>
+              <a
+                href="#villas"
+                className="inline-flex h-12 items-center rounded-lg border border-white/50 px-6 text-base font-semibold text-white outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-white/60"
+              >
+                {t.home.heroSecondary}
+              </a>
+            </div>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
+              {t.home.heroTrust.map((point) => (
+                <li key={point} className="flex items-center gap-1.5">
+                  <Check className="size-4 shrink-0" aria-hidden />
+                  {point}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -104,7 +120,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Suspense>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-16">
+      <section id="villas" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16">
         <div className="flex items-end justify-between gap-4">
           <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
             <span className="eyebrow">{t.home.featuredEyebrow}</span>

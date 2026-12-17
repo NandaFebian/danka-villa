@@ -1,6 +1,5 @@
 "use client";
 
-import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 
@@ -12,13 +11,27 @@ import { useEffect } from "react";
  */
 export function SmoothScroll() {
   useEffect(() => {
-    const lenis = new Lenis({
-      autoRaf: true,
-      anchors: true,
-      allowNestedScroll: true,
-      stopInertiaOnNavigate: true,
+    // Gerak dikurangi: tidak perlu memuat Lenis sama sekali.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Lenis dimuat lazy supaya tidak masuk bundel awal tiap halaman publik.
+    let cancelled = false;
+    let destroy: (() => void) | undefined;
+    import("lenis").then(({ default: Lenis }) => {
+      // Unmount sebelum impor selesai: jangan buat instance yang bocor.
+      if (cancelled) return;
+      const lenis = new Lenis({
+        autoRaf: true,
+        anchors: true,
+        allowNestedScroll: true,
+        stopInertiaOnNavigate: true,
+      });
+      destroy = () => lenis.destroy();
     });
-    return () => lenis.destroy();
+    return () => {
+      cancelled = true;
+      destroy?.();
+    };
   }, []);
   return null;
 }
