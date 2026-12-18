@@ -259,7 +259,7 @@ export function BookingPanel({
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <section aria-labelledby="kalender-judul" className="flex-1">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="kalender-judul" className="text-xl font-bold">
+          <h2 id="kalender-judul" className="font-display text-2xl font-semibold">
             {t.detail.calendar}
           </h2>
           {lastUpdated && now ? (
@@ -302,7 +302,7 @@ export function BookingPanel({
         className="flex w-full flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5 lg:sticky lg:top-20 lg:w-96"
         data-testid="booking-box"
       >
-        <h2 id="booking-judul" className="text-xl font-bold">
+        <h2 id="booking-judul" className="font-display text-2xl font-semibold">
           {t.booking.title}
         </h2>
 

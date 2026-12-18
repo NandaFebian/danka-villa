@@ -42,8 +42,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
 
         <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.3fr_1fr]">
           <div className="flex max-w-sm flex-col gap-3">
-            <p className="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.03em]">
-              <BrandMark className="size-8 text-[#8fd1b0]" />
+            <p className="flex items-center gap-2.5 font-display text-3xl font-semibold">
+              <BrandMark className="size-8 text-[#71de60]" />
               {SITE_NAME}
             </p>
             <p className="text-background/70">{t.footer.tagline}</p>

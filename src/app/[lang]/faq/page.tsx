@@ -30,7 +30,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.meta.faqTitle}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.01em] sm:text-5xl">{t.meta.faqTitle}</h1>
       <div className="mt-8">
         <FaqList items={faq} openFirst />
       </div>

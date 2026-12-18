@@ -42,7 +42,7 @@ export default async function PackagesPage({ params }: PageProps<"/[lang]/paket"
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12">
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.packages.title}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.01em] sm:text-5xl">{t.packages.title}</h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{t.packages.intro}</p>
       </header>
 
@@ -71,7 +71,7 @@ export default async function PackagesPage({ params }: PageProps<"/[lang]/paket"
 
       {gallery.length > 0 ? (
         <section aria-labelledby="galeri-paket" className="mt-20">
-          <h2 id="galeri-paket" className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 id="galeri-paket" className="font-display text-3xl font-semibold sm:text-4xl">
             {t.packages.galleryTitle}
           </h2>
           <ul className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
@@ -117,7 +117,7 @@ function PackageSection({ pkg, lang, preload }: { pkg: StayPackage; lang: Lang; 
       ) : null}
       <div className="flex flex-col gap-5">
         <div>
-          <h2 id={headingId} className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 id={headingId} className="font-display text-3xl font-semibold sm:text-4xl">
             {pkg.title}
           </h2>
           {pkg.subtitle ? <p className="mt-2 text-lg text-muted-foreground">{pkg.subtitle}</p> : null}

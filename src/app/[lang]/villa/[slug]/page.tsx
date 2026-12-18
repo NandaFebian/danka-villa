@@ -115,7 +115,7 @@ async function VillaDetail({
       />
       <BackLink lang={lang} />
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-balance sm:text-5xl">{villa.name}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.01em] text-balance sm:text-6xl">{villa.name}</h1>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-lg text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <Users className="size-4" aria-hidden />
@@ -189,7 +189,7 @@ async function VillaDetail({
       <div className="grid gap-x-12 gap-y-10 border-t pt-10 lg:grid-cols-2">
         {description ? (
           <section aria-labelledby="tentang">
-            <h2 id="tentang" className="text-xl font-bold">
+            <h2 id="tentang" className="font-display text-2xl font-semibold">
               {t.detail.about}
             </h2>
             <Paragraphs text={description} />
@@ -198,7 +198,7 @@ async function VillaDetail({
 
         {amenities.length > 0 ? (
           <section aria-labelledby="fasilitas">
-            <h2 id="fasilitas" className="text-xl font-bold">
+            <h2 id="fasilitas" className="font-display text-2xl font-semibold">
               {t.detail.amenities}
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -214,7 +214,7 @@ async function VillaDetail({
 
         {rules ? (
           <section aria-labelledby="aturan">
-            <h2 id="aturan" className="text-xl font-bold">
+            <h2 id="aturan" className="font-display text-2xl font-semibold">
               {t.detail.rules}
             </h2>
             <Paragraphs text={rules} />
@@ -223,7 +223,7 @@ async function VillaDetail({
 
         {mapsUrl || property ? (
           <section aria-labelledby="lokasi">
-            <h2 id="lokasi" className="text-xl font-bold">
+            <h2 id="lokasi" className="font-display text-2xl font-semibold">
               {t.detail.location}
             </h2>
             {property ? <p className="mt-3">{property.address}</p> : null}

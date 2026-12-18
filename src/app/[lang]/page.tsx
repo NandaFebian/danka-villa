@@ -64,7 +64,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.45),transparent_9rem),linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.25)_55%,rgb(0_0_0/0.1)),linear-gradient(to_right,rgb(0_0_0/0.45),transparent_70%)]"
         />
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-24 pb-24 sm:pb-28">
-          <h1 className="max-w-3xl text-5xl leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-7xl">
+          <h1 className="max-w-3xl font-display text-5xl leading-[1.02] font-medium tracking-[-0.015em] text-balance sm:text-7xl">
             {t.home.heroTitle.split(" ").map((word, i, words) => (
               <Fragment key={i}>
                 <span className="hero-word">
@@ -112,7 +112,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-20 pb-4 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
         <div className="reveal">
-          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          <h2 className="font-display text-4xl font-semibold text-balance sm:text-5xl">
             <span className="eyebrow">{t.home.introEyebrow}</span>
             {t.home.introTitle}
           </h2>
@@ -125,7 +125,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       <section id="villas" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="reveal font-display text-3xl font-semibold sm:text-4xl">
             <span className="eyebrow">{t.home.featuredEyebrow}</span>
             {t.home.featuredTitle}
           </h2>
@@ -260,7 +260,7 @@ function PackagesTeaser({ lang }: { lang: Lang }) {
   return (
     <section aria-labelledby="paket-judul" className="mx-auto w-full max-w-6xl px-4 pb-16">
       <div className="flex items-end justify-between gap-4">
-        <h2 id="paket-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2 id="paket-judul" className="reveal font-display text-3xl font-semibold sm:text-4xl">
           <span className="eyebrow">{t.home.packagesEyebrow}</span>
           {t.home.packagesTitle}
         </h2>
@@ -313,7 +313,7 @@ function LocationSection({ lang }: { lang: Lang }) {
 
   return (
     <section id="lokasi" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16">
-      <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+      <h2 className="reveal font-display text-3xl font-semibold sm:text-4xl">
         <span className="eyebrow">{t.home.locationEyebrow}</span>
         {t.home.locationTitle}
       </h2>
@@ -390,7 +390,7 @@ function ReviewsSection({ lang }: { lang: Lang }) {
   return (
     <section id="ulasan" aria-labelledby="ulasan-judul" className="scroll-mt-20 border-y bg-card">
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
-        <h2 id="ulasan-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2 id="ulasan-judul" className="reveal font-display text-3xl font-semibold sm:text-4xl">
           <span className="eyebrow">{t.home.reviewsEyebrow}</span>
           {t.home.reviewsTitle}
         </h2>
@@ -546,7 +546,7 @@ async function BookingBand({ lang }: { lang: Lang }) {
       <Image src={photo.url} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-black/45" aria-hidden />
       <div className="reveal flex max-w-2xl flex-col items-center gap-6">
-        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        <h2 className="font-display text-4xl font-semibold text-balance sm:text-5xl">
           <span className="eyebrow text-white/85">{t.home.bandEyebrow}</span>
           {t.home.bandTitle}
         </h2>
@@ -568,7 +568,7 @@ async function FaqPreview({ lang }: { lang: Lang }) {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-16">
-      <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+      <h2 className="reveal font-display text-3xl font-semibold sm:text-4xl">
         <span className="eyebrow">{t.home.faqEyebrow}</span>
         {t.home.faqTitle}
       </h2>

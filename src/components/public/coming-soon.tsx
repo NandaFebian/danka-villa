@@ -10,7 +10,7 @@ export function ComingSoon({ lang, settings }: { lang: Lang; settings: PublicSet
   const t = getDictionary(lang);
   return (
     <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-input bg-card p-6 sm:p-8">
-      <h3 className="text-xl font-bold">{t.home.comingSoonTitle}</h3>
+      <h3 className="font-display text-2xl font-semibold">{t.home.comingSoonTitle}</h3>
       <p className="max-w-md text-muted-foreground">{t.home.comingSoonText}</p>
       {settings?.whatsappNumber ? (
         <WaLink

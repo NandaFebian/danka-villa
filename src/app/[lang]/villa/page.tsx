@@ -49,7 +49,7 @@ export default async function VillasPage({ params, searchParams }: PageProps<"/[
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{t.villas.title}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.01em] sm:text-5xl">{t.villas.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t.villas.intro}</p>
       <SuspenseReveal fallback={<VillaResultsSkeleton label={t.common.loading} />}>
         <VillaResults lang={lang} searchParams={searchParams} />

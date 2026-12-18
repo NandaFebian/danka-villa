@@ -7,6 +7,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-brand-sans);
+  --font-display: var(--font-brand-display);
   --font-mono: var(--font-geist-mono);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -34,33 +35,32 @@
 }
 
 :root {
-  /* Palet Danka (desain ulang M7):
-     kapur  = dinding kapur, latar halaman
-     andesit = batu vulkanik, teks utama
-     sawah  = hijau sawah, aksi utama & WhatsApp
-     nila   = biru nila batik, hanya untuk tanggal terpilih & fokus */
+  /* Palet Danka mengikuti design system Stitch "Luxury Villa Showcase":
+     latar batu kapur bernuansa sage, aksi utama hijau botani dari warna
+     logo (src/app/icon.png). `nila` = warna tanggal terpilih & fokus,
+     sama dengan primary seperti rentang terpilih di desain Stitch. */
   --radius: 0.5rem;
-  --background: #f6f7f3;
-  --foreground: #1c2622;
+  --background: #f5fced;
+  --foreground: #171d15;
   --card: #ffffff;
-  --card-foreground: #1c2622;
+  --card-foreground: #171d15;
   --popover: #ffffff;
-  --popover-foreground: #1c2622;
-  --primary: #2d6a4f;
+  --popover-foreground: #171d15;
+  --primary: #006d04;
   --primary-foreground: #ffffff;
-  --secondary: #e8ece6;
-  --secondary-foreground: #1c2622;
-  --muted: #eceee9;
-  --muted-foreground: #56635d;
-  --accent: #e3e8e1;
-  --accent-foreground: #1c2622;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #d9dfd7;
-  --input: #c4cdc2;
-  --ring: #33408f;
-  --nila: #33408f;
-  --open: #e1eee5;
-  --open-foreground: #17402d;
+  --secondary: #e9f0e2;
+  --secondary-foreground: #171d15;
+  --muted: #eff6e7;
+  --muted-foreground: #3f4a3a;
+  --accent: #e4eadc;
+  --accent-foreground: #171d15;
+  --destructive: #ba1a1a;
+  --border: #becab6;
+  --input: #6f7a69;
+  --ring: #006d04;
+  --nila: #006d04;
+  --open: #baeea9;
+  --open-foreground: #24501d;
 }
 
 .dark {
@@ -175,6 +175,12 @@
   to {
     background-position: -100vw 0;
   }
+}
+
+/* Cormorant Garamond memakai angka oldstyle: "Villa 1" terbaca "Villa I".
+   Angka lining menjaga nama villa & harga di judul tetap jelas. */
+.font-display {
+  font-variant-numeric: lining-nums;
 }
 
 /* Splash screen halaman publik (components/public/splash-screen.tsx).

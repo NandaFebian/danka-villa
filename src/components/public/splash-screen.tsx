@@ -77,7 +77,7 @@ export function SplashScreen({ name, label }: { name: string; label: string }) {
       }}
       className="splash fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-primary text-primary-foreground"
     >
-      <span className="splash-name text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">{name}</span>
+      <span className="splash-name font-display text-5xl font-semibold sm:text-6xl">{name}</span>
       <span aria-hidden className="splash-bar block h-0.5 w-32 overflow-hidden rounded-full bg-white/25" />
       <span className="sr-only">{state === "leaving" ? "" : label}</span>
     </div>

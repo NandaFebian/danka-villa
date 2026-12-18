@@ -22,7 +22,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
     <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
       <Link
         href={localePath(lang)}
-        className="flex min-w-0 items-center gap-2 rounded-md text-lg font-extrabold tracking-[-0.02em] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-w-0 items-center gap-2 rounded-md font-display text-2xl font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <BrandMark className="brand-mark size-7 shrink-0" />
         <span className="truncate">{SITE_NAME}</span>

@@ -1,9 +1,17 @@
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Geist_Mono, Lato } from "next/font/google";
 
-// Dipakai kedua root layout (publik `[lang]` dan `dashboard`). Plus Jakarta
-// Sans dibuat untuk identitas kota Jakarta: huruf lokal untuk villa lokal.
-export const brandSans = Plus_Jakarta_Sans({
+// Dipakai kedua root layout (publik `[lang]` dan `dashboard`). Pasangan huruf
+// mengikuti desain Stitch "Luxury Villa Showcase": Lato untuk teks & label,
+// Cormorant Garamond untuk judul (utilitas `font-display`).
+export const brandSans = Lato({
   variable: "--font-brand-sans",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+// Font variabel: semua ketebalan (300-700) dalam satu file.
+export const brandDisplay = Cormorant_Garamond({
+  variable: "--font-brand-display",
   subsets: ["latin"],
 });
 
@@ -15,4 +23,4 @@ export const geistMono = Geist_Mono({
   preload: false,
 });
 
-export const fontClassName = `${brandSans.variable} ${geistMono.variable}`;
+export const fontClassName = `${brandSans.variable} ${brandDisplay.variable} ${geistMono.variable}`;

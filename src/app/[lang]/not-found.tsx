@@ -10,7 +10,7 @@ export default function NotFound() {
   const en = getDictionary("en").notFound;
   return (
     <section className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 px-4 py-20 text-center">
-      <h1 className="text-3xl font-extrabold tracking-[-0.02em]">{id.title}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.01em]">{id.title}</h1>
       <p className="text-muted-foreground">{id.text}</p>
       <p className="text-sm text-muted-foreground" lang="en">
         {en.title}. {en.text}
