@@ -75,10 +75,21 @@ describe("form villa", () => {
       weekend_price: null,
       min_nights: 2,
       amenities: ["Kolam renang", "WiFi", "Dapur"],
+      amenities_en: null,
       is_active: true,
       sort_order: 0,
       description_id: null,
     });
+  });
+
+  it("fasilitas Inggris dibaca terpisah dengan batas yang sama", () => {
+    const result = parseVillaForm({ ...valid, amenities_en: "Private pool\nWiFi, Kitchen" });
+    expect(result.ok && result.value.amenities_en).toEqual(["Private pool", "WiFi", "Kitchen"]);
+
+    const tooLong = parseVillaForm({ ...valid, amenities_en: "x".repeat(81) });
+    expect(tooLong.ok).toBe(false);
+    if (tooLong.ok) return;
+    expect(Object.keys(tooLong.errors)).toEqual(["amenities_en"]);
   });
 
   it("tanpa centang → tidak tampil di website", () => {

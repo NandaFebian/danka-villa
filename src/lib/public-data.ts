@@ -27,7 +27,8 @@ export type PublicVilla = PricingVilla & {
   capacity: number;
   bedrooms: number;
   bathrooms: number;
-  amenities: string[];
+  /** `en` memakai daftar Indonesia jika versi Inggris belum diisi. */
+  amenities: Record<Lang, string[]>;
   mapsUrl: string | null;
   photos: VillaPhoto[];
   rates: PricingRate[];
@@ -48,7 +49,7 @@ export class PublicDataError extends Error {
 }
 
 const VILLA_COLUMNS =
-  "id, slug, name, description_id, description_en, rules_id, rules_en, capacity, bedrooms, bathrooms, amenities, base_price, weekend_price, min_nights, maps_url, sort_order";
+  "id, slug, name, description_id, description_en, rules_id, rules_en, capacity, bedrooms, bathrooms, amenities, amenities_en, base_price, weekend_price, min_nights, maps_url, sort_order";
 
 type VillaRow = {
   id: string;
@@ -62,6 +63,7 @@ type VillaRow = {
   bedrooms: number;
   bathrooms: number;
   amenities: string[] | null;
+  amenities_en: string[] | null;
   base_price: number;
   weekend_price: number | null;
   min_nights: number;
@@ -122,7 +124,7 @@ async function loadVillas(filter?: { slug: string }): Promise<PublicVilla[]> {
     capacity: v.capacity,
     bedrooms: v.bedrooms,
     bathrooms: v.bathrooms,
-    amenities: v.amenities ?? [],
+    amenities: villaAmenities(v.amenities, v.amenities_en),
     basePrice: v.base_price,
     weekendPrice: v.weekend_price,
     minNights: v.min_nights,
@@ -155,6 +157,12 @@ export function safeHttpUrl(value: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/** Fasilitas per bahasa; daftar Inggris kosong/null memakai daftar Indonesia. */
+export function villaAmenities(id: string[] | null, en: string[] | null): Record<Lang, string[]> {
+  const base = id ?? [];
+  return { id: base, en: en && en.length > 0 ? en : base };
 }
 
 // `cache` (React) menyatukan pemanggilan yang sama dalam satu permintaan,

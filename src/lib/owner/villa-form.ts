@@ -22,6 +22,8 @@ export type VillaInput = {
   bedrooms: number;
   bathrooms: number;
   amenities: string[];
+  /** Null jika kosong: halaman /en memakai `amenities`. */
+  amenities_en: string[] | null;
   base_price: number;
   weekend_price: number | null;
   min_nights: number;
@@ -129,10 +131,13 @@ export function parseVillaForm(values: Record<string, string>): Parsed<VillaInpu
     }) ?? 0;
 
   const amenities = parseAmenities(values.amenities ?? "");
-  if (amenities.length > MAX_AMENITIES) {
-    errors.amenities = `Maksimal ${MAX_AMENITIES} fasilitas.`;
-  } else if (amenities.some((a) => a.length > MAX_AMENITY)) {
-    errors.amenities = `Setiap fasilitas maksimal ${MAX_AMENITY} karakter.`;
+  const amenitiesEn = parseAmenities(values.amenities_en ?? "");
+  for (const [key, list] of [["amenities", amenities], ["amenities_en", amenitiesEn]] as const) {
+    if (list.length > MAX_AMENITIES) {
+      errors[key] = `Maksimal ${MAX_AMENITIES} fasilitas.`;
+    } else if (list.some((a) => a.length > MAX_AMENITY)) {
+      errors[key] = `Setiap fasilitas maksimal ${MAX_AMENITY} karakter.`;
+    }
   }
 
   const longTexts = ["description_id", "description_en", "rules_id", "rules_en"] as const;
@@ -161,6 +166,7 @@ export function parseVillaForm(values: Record<string, string>): Parsed<VillaInpu
       bedrooms: bedrooms!,
       bathrooms: bathrooms!,
       amenities,
+      amenities_en: amenitiesEn.length > 0 ? amenitiesEn : null,
       base_price: basePrice!,
       weekend_price: weekendPrice,
       min_nights: minNights!,
@@ -184,6 +190,7 @@ export function villaToValues(villa: VillaInput): Record<string, string> {
     bedrooms: String(villa.bedrooms),
     bathrooms: String(villa.bathrooms),
     amenities: villa.amenities.join("\n"),
+    amenities_en: (villa.amenities_en ?? []).join("\n"),
     base_price: String(villa.base_price),
     weekend_price: villa.weekend_price === null ? "" : String(villa.weekend_price),
     min_nights: String(villa.min_nights),

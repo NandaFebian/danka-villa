@@ -56,6 +56,7 @@ export type Database = {
           bedrooms: number;
           bathrooms: number;
           amenities: string[];
+          amenities_en: string[] | null;
           base_price: number;
           weekend_price: number | null;
           min_nights: number;
@@ -77,6 +78,7 @@ export type Database = {
           bedrooms?: number;
           bathrooms?: number;
           amenities?: string[];
+          amenities_en?: string[] | null;
           base_price: number;
           weekend_price?: number | null;
           min_nights?: number;

@@ -14,6 +14,7 @@ import {
 import { localePath, switchLangPath } from "./i18n/config";
 import { formatFullDate, formatRelativeTime, formatRupiah, formatShortDate } from "./i18n/format";
 import { parseFaq, parseMarkdown } from "./markdown";
+import { villaAmenities } from "./public-data";
 import {
   estimatePrice,
   isWeekendNight,
@@ -297,5 +298,14 @@ describe("Realtime (9.5)", () => {
       status: null,
     });
     expect(parseRealtimePayload({ eventType: "DELETE", old: { villa_id: "v2", date: "2026-12-20" } }, "v1")).toBeNull();
+  });
+});
+
+describe("fasilitas dua bahasa", () => {
+  it("daftar Inggris kosong/null memakai daftar Indonesia", () => {
+    expect(villaAmenities(["Kolam renang"], ["Private pool"])).toEqual({ id: ["Kolam renang"], en: ["Private pool"] });
+    expect(villaAmenities(["Kolam renang"], null)).toEqual({ id: ["Kolam renang"], en: ["Kolam renang"] });
+    expect(villaAmenities(["Kolam renang"], [])).toEqual({ id: ["Kolam renang"], en: ["Kolam renang"] });
+    expect(villaAmenities(null, null)).toEqual({ id: [], en: [] });
   });
 });

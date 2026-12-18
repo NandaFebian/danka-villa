@@ -81,10 +81,17 @@ export function VillaForm({
         <TextAreaField name="description_en" label="Deskripsi (Inggris)" state={state} defaults={defaults} maxLength={5000} />
         <TextAreaField
           name="amenities"
-          label="Fasilitas"
+          label="Fasilitas (Indonesia)"
           state={state}
           defaults={defaults}
           hint="Satu fasilitas per baris, mis. Kolam renang pribadi."
+        />
+        <TextAreaField
+          name="amenities_en"
+          label="Fasilitas (Inggris)"
+          state={state}
+          defaults={defaults}
+          hint="Satu per baris, urutan sama dengan daftar Indonesia, mis. Private pool. Kosongkan untuk memakai daftar Indonesia."
         />
         <TextAreaField name="rules_id" label="Aturan villa (Indonesia)" state={state} defaults={defaults} maxLength={5000} />
         <TextAreaField name="rules_en" label="Aturan villa (Inggris)" state={state} defaults={defaults} maxLength={5000} />
