@@ -4,9 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 //   1. Tamu memilih tanggal → link WhatsApp berisi data yang benar, klik tercatat.
 //   2. Tanggal tidak tersedia tidak bisa dipilih.
 //   5. Perubahan dari dashboard tampil di halaman publik ≤ 5 detik tanpa reload.
-// Data: `supabase db reset` (seed: villa-kenanga) + akun contoh `npm run seed:users`.
+// Data: `supabase db reset` (seed: villa-danka) + akun contoh `npm run seed:users`.
 
-const VILLA = "/id/villa/villa-kenanga";
+const VILLA = "/id/villa/villa-danka";
 const email = process.env.E2E_STAFF_EMAIL ?? "pegawai1@example.com";
 const password = process.env.E2E_STAFF_PASSWORD ?? process.env.SEED_USER_PASSWORD ?? "";
 
@@ -38,18 +38,18 @@ test("tamu memilih tanggal dan link WhatsApp berisi data yang benar", async ({ p
 
   await page.locator(`[data-date="${checkIn}"]`).click();
   await page.locator(`[data-date="${checkOut}"]`).click();
-  await page.getByLabel("Jumlah tamu").fill("4");
+  await page.getByLabel("Jumlah tamu").fill("2");
 
   await expect(page.getByTestId("price-estimate")).toContainText("2 malam");
   const link = page.getByRole("link", { name: /Booking via WhatsApp/ });
   const href = (await link.getAttribute("href"))!;
   expect(href).toMatch(/^https:\/\/wa\.me\/62\d+\?text=/);
   const text = new URL(href).searchParams.get("text")!;
-  expect(text).toContain("Villa Kenanga");
+  expect(text).toContain("Danka Romantic Villa");
   expect(text).toContain("2 malam");
-  expect(text).toContain("Jumlah tamu: 4");
+  expect(text).toContain("Jumlah tamu: 2");
   expect(text).toMatch(/Rp[\d.]+/);
-  expect(text).toContain("/id/villa/villa-kenanga");
+  expect(text).toContain("/id/villa/villa-danka");
 
   // Klik tercatat lewat RPC log_wa_click (tanpa menunggu WhatsApp terbuka).
   const logged = page.waitForRequest((r) => r.url().includes("/rest/v1/rpc/log_wa_click"));
