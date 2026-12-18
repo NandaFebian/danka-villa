@@ -82,3 +82,9 @@ test("detail villa menampilkan fasilitas sebagai kartu", async ({ page }) => {
   const section = page.locator("section", { has: page.locator("#fasilitas") });
   await expect(section.getByTestId("amenity-card").first()).toBeVisible();
 });
+
+test("beranda tetap punya semua bagian dan paket tampil sebagai daftar", async ({ page }) => {
+  await page.goto("/id");
+  for (const id of ["villas", "lokasi", "ulasan", "paket-judul"]) await expect(page.locator(`#${id}`)).toBeAttached();
+  await expect(page.getByTestId("package-row").first()).toBeVisible();
+});

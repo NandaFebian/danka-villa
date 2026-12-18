@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Star } from "lucide-react";
+import { Check, ChevronDown, Star, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -110,20 +110,23 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-20 pb-4 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-        <div className="reveal">
+      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-24 lg:grid-cols-12 lg:gap-16">
+        <div className="reveal lg:col-span-7">
           <h2 className="font-display text-4xl font-semibold text-balance sm:text-5xl">
             <span className="eyebrow">{t.home.introEyebrow}</span>
             {t.home.introTitle}
           </h2>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{t.home.introText}</p>
         </div>
-        <Suspense fallback={null}>
-          <VillaFacts lang={lang} />
-        </Suspense>
+        <div className="lg:col-span-5">
+          <Suspense fallback={null}>
+            <VillaFacts lang={lang} />
+          </Suspense>
+        </div>
       </section>
 
-      <section id="villas" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16">
+      <div className="bg-muted">
+      <section id="villas" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-24">
         <div className="flex items-end justify-between gap-4">
           <h2 className="reveal font-display text-3xl font-semibold sm:text-4xl">
             <span className="eyebrow">{t.home.featuredEyebrow}</span>
@@ -142,6 +145,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {t.common.seeVillas}
         </Link>
       </section>
+      </div>
 
       <PackagesTeaser lang={lang} />
       <LocationSection lang={lang} />
@@ -258,7 +262,7 @@ function PackagesTeaser({ lang }: { lang: Lang }) {
   const href = localePath(lang, "/paket");
 
   return (
-    <section aria-labelledby="paket-judul" className="mx-auto w-full max-w-6xl px-4 pb-16">
+    <section aria-labelledby="paket-judul" className="mx-auto w-full max-w-6xl px-4 py-24">
       <div className="flex items-end justify-between gap-4">
         <h2 id="paket-judul" className="reveal font-display text-3xl font-semibold sm:text-4xl">
           <span className="eyebrow">{t.home.packagesEyebrow}</span>
@@ -268,31 +272,32 @@ function PackagesTeaser({ lang }: { lang: Lang }) {
           {t.home.packagesMore}
         </Link>
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+      <ul className="mt-8 border-b">
         {packages.slice(0, 4).map((pkg) => (
-          <li key={pkg.slug}>
+          <li key={pkg.slug} data-testid="package-row" className="border-t">
             <Link
               href={`${href}#${pkg.slug}`}
-              className="group flex flex-col gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="group grid grid-cols-[5rem_1fr_auto] items-center gap-4 py-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:grid-cols-[8rem_1fr_auto] sm:gap-8"
             >
               {pkg.image ? (
-                <div className="overflow-hidden rounded-xl shadow-sm">
-                  <Image
-                    src={pkg.image.src}
-                    alt={pkg.alt}
-                    width={pkg.image.width}
-                    height={pkg.image.height}
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="aspect-3/4 w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
-                  />
-                </div>
-              ) : null}
+                <Image
+                  src={pkg.image.src}
+                  alt={pkg.alt}
+                  width={pkg.image.width}
+                  height={pkg.image.height}
+                  sizes="8rem"
+                  className="aspect-4/3 w-full rounded-md object-cover"
+                />
+              ) : (
+                <span aria-hidden />
+              )}
               <span className="flex flex-col gap-1">
-                <span className="text-lg leading-snug font-bold tracking-tight group-hover:underline group-hover:underline-offset-4">
+                <span className="font-display text-2xl leading-tight font-semibold group-hover:underline group-hover:underline-offset-4">
                   {pkg.title}
                 </span>
                 {pkg.subtitle ? <span className="text-sm text-muted-foreground">{pkg.subtitle}</span> : null}
               </span>
+              <ArrowRight className="size-5 text-primary motion-safe:transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
           </li>
         ))}
