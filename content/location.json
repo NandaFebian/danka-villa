@@ -1,30 +1,47 @@
 {
-  "_catatan": "Lokasi untuk beranda (PRD F-04). Contoh dummy; ganti dengan alamat & tempat wisata asli. mapsQuery = alamat atau nama tempat untuk peta Google Maps (embed tanpa API key); kosong = peta disembunyikan.",
-  "mapsQuery": "",
-  "address": {
-    "id": "Alamat lengkap villa akan diisi di sini.",
-    "en": "The villa's full address will go here."
-  },
+  "_catatan": "Lokasi untuk beranda (PRD F-04), footer, dan JSON-LD. properties = satu entri per properti: villa = slug villa (untuk alamat di halaman detail), name, address, mapsQuery = alamat atau nama tempat untuk Google Maps (embed tanpa API key; kosong = peta & link disembunyikan). access & nearby = daftar teks per bahasa.",
+  "properties": [
+    {
+      "villa": "villa-danka",
+      "name": "Danka Villa",
+      "address": "Jalan Danau Poso No. 113, Sanur, Denpasar, Bali",
+      "mapsQuery": "Danka Villa Sanur"
+    },
+    {
+      "villa": "villa-dankalih",
+      "name": "Dankalih Villa",
+      "address": "Jalan Tunggak Bingin Gang Kesuma No. 9D, Sanur, Denpasar, Bali",
+      "mapsQuery": "Dankalih Villa Sanur"
+    }
+  ],
   "access": {
     "id": [
-      "Sekitar 45 menit dari bandara (contoh).",
-      "Jalan bisa dilalui mobil dan bus kecil (contoh)."
+      "Sekitar 30 menit berkendara dari Bandara Internasional Ngurah Rai.",
+      "Danka Villa: 7 menit jalan kaki ke Pantai Semawang.",
+      "Dankalih Villa: 10 menit berkendara ke pantai, di lingkungan yang tenang."
     ],
     "en": [
-      "About 45 minutes from the airport (sample).",
-      "The road is accessible by car and minibus (sample)."
+      "About 30 minutes' drive from Ngurah Rai International Airport.",
+      "Danka Villa: a 7-minute walk to Semawang Beach.",
+      "Dankalih Villa: a 10-minute drive to the beach, in a quiet neighbourhood."
     ]
   },
   "nearby": {
     "id": [
-      "Pantai terdekat, 10 menit (contoh)",
-      "Pasar oleh-oleh, 15 menit (contoh)",
-      "Air terjun, 30 menit (contoh)"
+      "Pantai Sanur: jalur pantai beraspal sepanjang 8 km, terkenal dengan matahari terbitnya",
+      "Pelabuhan Sanur: fast boat ke Nusa Penida dan Nusa Lembongan",
+      "Mal ICON Bali: sekitar 10 menit berkendara dari Danka Villa",
+      "Pasar Malam Sanur untuk kuliner lokal, buka mulai pukul 18.00",
+      "Kafe dan restoran dengan menu Indonesia dan Barat",
+      "Spa di sekitar villa, pijat di dalam villa, serta antar-jemput ke studio pijat mitra kami"
     ],
     "en": [
-      "Nearest beach, 10 minutes (sample)",
-      "Souvenir market, 15 minutes (sample)",
-      "Waterfall, 30 minutes (sample)"
+      "Sanur Beach: an 8 km paved beach path, famous for its sunrise",
+      "Sanur Port: fast boats to Nusa Penida and Nusa Lembongan",
+      "ICON Bali mall: about a 10-minute drive from Danka Villa",
+      "Sanur Night Market for local food, open from 6 PM",
+      "Cafés and restaurants serving Indonesian and Western food",
+      "Spas nearby, in-villa massage, and pick-up to our partner massage studios"
     ]
   }
 }

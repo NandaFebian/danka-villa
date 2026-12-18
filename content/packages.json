@@ -1,0 +1,223 @@
+{
+  "_catatan": "Paket menginap (halaman /paket + cuplikan di beranda). Tanpa harga: tamu menanyakan lewat WhatsApp. slug = anchor di halaman paket (#slug), jangan diubah karena dipakai redirect URL lama. villa = slug villa tempat paket berlaku (opsional). image = file di public/ (WebP), width/height = ukuran asli. items = isi paket per bahasa. gallery = foto suasana paket di bawah halaman.",
+  "packages": [
+    {
+      "slug": "honeymoon",
+      "villa": "villa-danka",
+      "title": {
+        "id": "Paket Honeymoon",
+        "en": "Honeymoon Package"
+      },
+      "subtitle": {
+        "id": "3 hari 2 malam berdua, lengkap dengan antar-jemput bandara",
+        "en": "3 days, 2 nights for two, with airport transfers"
+      },
+      "items": {
+        "id": [
+          "Layanan jemput di bandara",
+          "Menginap 3 hari 2 malam di villa satu kamar dengan kolam pribadi, termasuk sarapan untuk 2 orang",
+          "Gratis upgrade 1x floating breakfast",
+          "Dekorasi bunga honeymoon di tempat tidur dan bathtub saat check-in",
+          "Gratis 1 kue kecil",
+          "1x romantic dinner (dekorasi saja)",
+          "Pijat 1 jam untuk 2 orang",
+          "Layanan antar ke bandara"
+        ],
+        "en": [
+          "Airport pick up service",
+          "Stay 3 days 2 nights at one bedroom private pool villa include breakfast for 2 pax",
+          "Free upgrade 1x floating breakfast",
+          "Honeymoon flower decor on the bed and bathtub upon check in",
+          "Free 1 small cake",
+          "1x romantic dinner (decor only)",
+          "1 hour massage for 2 pax",
+          "Airport drop off service"
+        ]
+      },
+      "image": {
+        "src": "/images/packages/honeymoon.webp",
+        "width": 600,
+        "height": 900
+      },
+      "alt": {
+        "id": "Tulisan Happy Honeymoon dari kelopak mawar di tempat tidur, dengan kolam pribadi di luar jendela",
+        "en": "Happy Honeymoon spelled in rose petals on the bed, with the private pool beyond the window"
+      }
+    },
+    {
+      "slug": "intimate",
+      "villa": "villa-danka",
+      "title": {
+        "id": "Paket Intimate",
+        "en": "Intimate Package"
+      },
+      "subtitle": {
+        "id": "3 hari 2 malam berdua di villa satu kamar dengan kolam pribadi",
+        "en": "3 days, 2 nights for two at the one-bedroom private pool villa"
+      },
+      "items": {
+        "id": [
+          "Menginap 3 hari 2 malam di villa satu kamar dengan kolam pribadi, termasuk sarapan untuk 2 orang",
+          "Gratis upgrade 1x floating breakfast",
+          "Dekorasi bunga honeymoon di tempat tidur dan bathtub saat check-in",
+          "Gratis 1 kue kecil",
+          "1x romantic dinner"
+        ],
+        "en": [
+          "Stay 3 days 2 nights at one bedroom private pool villa include breakfast for 2 pax",
+          "Free upgrade 1x floating breakfast",
+          "Honeymoon flower decor on the bed and bathtub upon check in",
+          "Free 1 small cake",
+          "1x romantic dinner"
+        ]
+      },
+      "image": {
+        "src": "/images/packages/intimate.webp",
+        "width": 600,
+        "height": 900
+      },
+      "alt": {
+        "id": "Hati dari bunga putih di atas taburan kelopak merah di bathtub",
+        "en": "A heart of white flowers on red petals in the bathtub"
+      }
+    },
+    {
+      "slug": "lovecation",
+      "villa": "villa-danka",
+      "title": {
+        "id": "Paket One Night Lovecation",
+        "en": "One Night Lovecation Package"
+      },
+      "subtitle": {
+        "id": "Satu malam berdua, dengan floating breakfast",
+        "en": "One night for two, with a floating breakfast"
+      },
+      "items": {
+        "id": [
+          "Menginap 1 malam di villa satu kamar dengan kolam pribadi",
+          "Floating breakfast untuk 2 orang",
+          "Dekorasi bunga di tempat tidur dan bathtub saat check-in",
+          "Pelampung kolam"
+        ],
+        "en": [
+          "1 night stay at one bedroom private pool villa",
+          "Floating breakfast for 2 pax",
+          "Flower decor on the bed and bathtub upon check in",
+          "Floaties"
+        ]
+      },
+      "image": {
+        "src": "/images/packages/lovecation.webp",
+        "width": 600,
+        "height": 900
+      },
+      "alt": {
+        "id": "Pelampung angsa di kolam renang pribadi villa",
+        "en": "A swan float in the villa's private pool"
+      }
+    },
+    {
+      "slug": "romantic-dinner",
+      "villa": "villa-danka",
+      "title": {
+        "id": "Paket Romantic Dinner",
+        "en": "Romantic Dinner Package"
+      },
+      "subtitle": {
+        "id": "Ciptakan kenangan tak terlupakan bersama orang tersayang",
+        "en": "Create timeless memories with your loved ones"
+      },
+      "items": {
+        "id": [
+          "Menginap 1 malam di Danka, villa 1 kamar dengan kolam pribadi",
+          "Dekorasi bunga di tempat tidur & bathtub",
+          "Romantic dinner dengan menu set untuk 2 orang",
+          "Dekorasi makan malam, GRATIS kue kecil"
+        ],
+        "en": [
+          "1 Night stay at Danka 1 Bedroom Private Pool Villa",
+          "Flower decor on the bed & bathtub",
+          "Romantic dinner with set menu for 2 person",
+          "Dinner decor, FREE small cake"
+        ]
+      },
+      "image": {
+        "src": "/images/packages/romantic-dinner.webp",
+        "width": 600,
+        "height": 900
+      },
+      "alt": {
+        "id": "Pasangan bersulang di bathtub bertabur kelopak bunga",
+        "en": "A couple toasting in a petal-filled bathtub"
+      }
+    }
+  ],
+  "gallery": [
+    {
+      "image": {
+        "src": "/images/packages/gallery-honeymoon-bed.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Tempat tidur dengan tulisan Happy Honeymoon dari kelopak mawar dan angsa handuk",
+        "en": "Bed with Happy Honeymoon in rose petals and towel swans"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/packages/gallery-petal-bath.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Bathtub semi-outdoor bertabur kelopak merah dengan hati dari bunga putih",
+        "en": "Semi-outdoor bathtub filled with red petals and a heart of white flowers"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/packages/gallery-towel-swans.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Angsa handuk berbentuk hati dan kartu Happy Honeymoon di tempat tidur",
+        "en": "Heart-shaped towel swans and a Happy Honeymoon card on the bed"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/packages/gallery-floating-breakfast.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Pasangan menikmati floating breakfast di kolam pribadi",
+        "en": "A couple enjoying a floating breakfast in the private pool"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/packages/gallery-pool-float.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Pasangan bersantai dengan pelampung di kolam pribadi",
+        "en": "A couple relaxing on a pool float in the private pool"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/packages/gallery-honeymoon-bed-2.webp",
+        "width": 800,
+        "height": 600
+      },
+      "alt": {
+        "id": "Tempat tidur dengan tulisan Happy Honeymoon dari kelopak mawar",
+        "en": "Bed with Happy Honeymoon spelled in rose petals"
+      }
+    }
+  ]
+}

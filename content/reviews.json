@@ -1,12 +1,84 @@
 {
-  "_catatan": "Ulasan tamu (PRD F-05). Isi hanya dengan ulasan asli dari tamu; daftar kosong = bagian ulasan tidak tampil di beranda (SOP langkah 9 di bagian 5). rating 1-5, villa = slug (opsional), lang = bahasa teks ulasan.",
+  "_catatan": "Ulasan tamu (PRD F-05). Isi hanya dengan ulasan asli dari tamu, teks persis seperti yang ditulis (jangan diterjemahkan); daftar kosong = bagian ulasan tidak tampil di beranda (SOP langkah 9 di bagian 5). Wajib: name, text. Opsional: rating 1-5 (tanpa rating = bintang tidak tampil; jangan mengarang rating), date (YYYY-MM-DD), villa = slug, lang = kode bahasa BCP-47 teks ulasan (mis. id, en, de), source = platform asal ulasan, country = {id, en}.",
   "_contoh": {
     "name": "Nama tamu",
     "rating": 5,
     "date": "2026-11-02",
     "lang": "id",
     "villa": "slug-villa",
+    "source": "Google",
+    "country": {
+      "id": "Indonesia",
+      "en": "Indonesia"
+    },
     "text": "Teks ulasan persis seperti yang ditulis tamu."
   },
-  "reviews": []
+  "reviews": [
+    {
+      "name": "Fatima",
+      "source": "Google",
+      "country": {
+        "id": "Australia",
+        "en": "Australia"
+      },
+      "villa": "villa-danka",
+      "lang": "en",
+      "text": "We had such an amazing stay at Danka Villa Sanur. We were welcomed so nicely on our first day, and each time after going out for the day and arriving back at the villa. Always greeted with a smile and the staff are so sweet, they even hold the door open for you each time. Breakfast was served so nicely each morning with lots to choose from, and so yum! Rooms are cleaned each morning and left spotless! Good wifi and close to public facilities such as supermarket, restaurants, beach, money changers, etc. Thankyou for our lovely stay"
+    },
+    {
+      "name": "Charlotte",
+      "source": "Agoda",
+      "country": {
+        "id": "Inggris",
+        "en": "United Kingdom"
+      },
+      "villa": "villa-danka",
+      "lang": "en",
+      "text": "This is a beautiful place! It feels so luxurious and gives you your own space to unwind. The bed is SO comfy and, as a tall woman, this is the first bath I've ever been able to lie in properly! The staff were lovely too. I had slightly noisy neighbours but that wasn't the villa's fault, and wasn't a big issue. It's in a great location surrounded by delicious restaurants and very close to the beach. I also felt safe as a solo female traveler. Would recommend!"
+    },
+    {
+      "name": "Rachel",
+      "source": "Airbnb",
+      "country": {
+        "id": "Australia",
+        "en": "Australia"
+      },
+      "villa": "villa-danka",
+      "lang": "en",
+      "text": "Danka villas were fabulous. Reception is always managed by friendly staff who are willing to help. Check-in despite being late for me was not a problem at all, communication with staff at the villas was easy and they made sure to look after us during our stay. The villa was perfect, private and clean. The location is good, being walkable to the beach/foreshore and many restaurants/shops and spas in the area. Would definitely recommend Danka villas to friends in the future. Thanks for making everything so easy for us. The floating breakfast was also great!"
+    },
+    {
+      "name": "Cindy",
+      "source": "Booking.com",
+      "country": {
+        "id": "Belanda",
+        "en": "Netherlands"
+      },
+      "villa": "villa-danka",
+      "lang": "en",
+      "text": "Fantastic location. An oasis in the heart of lively Sanur. Super groomed and insanely beautiful. Floating breakfast was great. I was not quite fit and the lovely staff were very concerned. Even put down painkillers. Super sweet!!"
+    },
+    {
+      "name": "Mauli",
+      "source": "Tiket.com",
+      "country": {
+        "id": "Indonesia",
+        "en": "Indonesia"
+      },
+      "villa": "villa-danka",
+      "lang": "id",
+      "text": "Terimakasih Danka Team.. Semuanya bagus.. nyaman ,bersih, wangi, amenities lengkap, kolamnya bersih, sarapannya enak, tempat deket sama fasilitas publik. Thank you so so so much, for making our honeymoon feels so special!"
+    },
+    {
+      "name": "Jannick",
+      "source": "Expedia",
+      "country": {
+        "id": "Jerman",
+        "en": "Germany"
+      },
+      "villa": "villa-danka",
+      "lang": "de",
+      "text": "Sehr schöne kleine Villa. sehr umfangreiches Frühstück nettes Personal sehr sauber zentrale Lage teilweise etwas lauter (ist aber natürlich durch die zentrale Lage und Nähe zum Flughafen nicht vermeidbar)"
+    }
+  ]
 }

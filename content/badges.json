@@ -1,0 +1,19 @@
+{
+  "_catatan": "Logo & rating platform tempat villa terdaftar (beranda) dan badge CHSE (footer). image = file di public/ (WebP), width/height = ukuran asli. rating = teks nilai yang tertulis di gambar (untuk alt); kosong = gambar hanya logo. url = link profil (opsional, hanya http/https). Nilai rating diambil dari situs lama (2023): perbarui gambar & rating bila berubah.",
+  "platforms": [
+    { "name": "Traveloka", "rating": "9,2/10", "image": { "src": "/images/badges/traveloka-rating.webp", "width": 449, "height": 160 } },
+    { "name": "Booking.com", "rating": "9/10", "image": { "src": "/images/badges/booking-rating.webp", "width": 480, "height": 129 } },
+    { "name": "Google", "rating": "4,9/5", "image": { "src": "/images/badges/google-rating.webp", "width": 480, "height": 119 } },
+    { "name": "Agoda", "rating": "9,3/10", "image": { "src": "/images/badges/agoda-rating.webp", "width": 480, "height": 152 } },
+    { "name": "tiket.com", "rating": "4,8/5", "image": { "src": "/images/badges/tiket-rating.webp", "width": 451, "height": 160 } },
+    { "name": "Airbnb", "rating": "4,8/5", "image": { "src": "/images/badges/airbnb-rating.webp", "width": 452, "height": 134 } },
+    {
+      "name": "Tripadvisor",
+      "rating": "4,5/5",
+      "image": { "src": "/images/badges/tripadvisor-rating.webp", "width": 480, "height": 105 },
+      "url": "https://www.tripadvisor.com/Hotel_Review-g297700-d23911014-Reviews-Danka_Villa_Sanur-Sanur_Denpasar_Bali.html"
+    },
+    { "name": "Expedia", "image": { "src": "/images/badges/expedia.webp", "width": 374, "height": 105 } }
+  ],
+  "chse": { "image": { "src": "/images/badges/chse.webp", "width": 300, "height": 150 } }
+}

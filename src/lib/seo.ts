@@ -116,16 +116,28 @@ export function businessJsonLd({
   address,
   telephone,
   mapsUrl,
+  sameAs,
   villas,
 }: {
   siteUrl: string;
   lang: Lang;
   name: string;
   description?: string;
-  address?: string;
+  /** Satu alamat, atau beberapa jika usaha punya lebih dari satu properti. */
+  address?: string | string[];
   telephone?: string;
   mapsUrl?: string | null;
-  villas: { slug: string; name: string; basePrice: number; weekendPrice: number | null; photoUrls: string[] }[];
+  /** Profil resmi di media sosial/ situs ulasan. */
+  sameAs?: string[];
+  villas: {
+    slug: string;
+    name: string;
+    basePrice: number;
+    weekendPrice: number | null;
+    photoUrls: string[];
+    address?: string;
+    mapsUrl?: string | null;
+  }[];
 }): JsonLd {
   return compact({
     "@context": "https://schema.org",
@@ -135,9 +147,10 @@ export function businessJsonLd({
     url: absoluteUrl(localePath(lang), siteUrl),
     description,
     image: villas.flatMap((v) => v.photoUrls.slice(0, 1)).slice(0, 6),
-    address,
+    address: Array.isArray(address) && address.length === 1 ? address[0] : address,
     telephone,
     hasMap: mapsUrl ?? undefined,
+    sameAs,
     priceRange: priceRange(villas),
     currenciesAccepted: "IDR",
     containsPlace: villas.map((v) =>
@@ -145,6 +158,8 @@ export function businessJsonLd({
         "@type": "Accommodation",
         name: v.name,
         url: absoluteUrl(localePath(lang, `/villa/${v.slug}`), siteUrl),
+        address: v.address,
+        hasMap: v.mapsUrl ?? undefined,
       }),
     ),
   });
@@ -215,7 +230,7 @@ export function jsonLdString(data: JsonLd): string {
 }
 
 /** Halaman publik statis yang masuk sitemap (path tanpa prefix bahasa). */
-export const STATIC_SITEMAP_PATHS = ["/", "/villa", "/faq", "/privasi"] as const;
+export const STATIC_SITEMAP_PATHS = ["/", "/villa", "/paket", "/faq", "/privasi"] as const;
 
 export type SitemapEntry = {
   url: string;
@@ -245,7 +260,7 @@ export function buildSitemap(
   for (const path of STATIC_SITEMAP_PATHS) {
     add(path, {
       changeFrequency: path === "/" || path === "/villa" ? "daily" : "monthly",
-      priority: path === "/" ? 1 : path === "/villa" ? 0.9 : 0.3,
+      priority: path === "/" ? 1 : path === "/villa" ? 0.9 : path === "/paket" ? 0.7 : 0.3,
     });
   }
   for (const v of villas) {

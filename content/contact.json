@@ -1,0 +1,14 @@
+{
+  "_catatan": "Kontak resmi di footer dan JSON-LD (sameAs). phone = nomor telepon kantor seperti ditampilkan (link tel: dibuat otomatis); emails = alamat email; social = link profil (hanya http/https). WhatsApp tetap diatur di dashboard (pengaturan).",
+  "phone": "+62 361 6201177",
+  "emails": ["dankavilla@gmail.com", "dankalihvilla@gmail.com"],
+  "social": [
+    { "label": "Instagram @dankavilla_sanur", "url": "https://www.instagram.com/dankavilla_sanur/" },
+    { "label": "Instagram @dankalih_villa", "url": "https://www.instagram.com/dankalih_villa/" },
+    { "label": "Facebook", "url": "https://www.facebook.com/profile.php?id=100077739907119" },
+    {
+      "label": "Tripadvisor",
+      "url": "https://www.tripadvisor.com/Hotel_Review-g297700-d23911014-Reviews-Danka_Villa_Sanur-Sanur_Denpasar_Bali.html"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { VillaGridSkeleton } from "@/components/public/skeletons";
 import { HeroBackground } from "@/components/public/hero-background";
 import { FaqList } from "@/components/public/faq-list";
 import { VillaCard } from "@/components/public/villa-card";
-import { getFaq, getLocation, getReviews } from "@/lib/content";
+import { getBadges, getContact, getFaq, getLocation, getPackages, getReviews, getVillaLocation } from "@/lib/content";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatRupiah, formatShortDate } from "@/lib/i18n/format";
@@ -140,8 +140,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Link>
       </section>
 
+      <PackagesTeaser lang={lang} />
       <LocationSection lang={lang} />
       <ReviewsSection lang={lang} />
+      <BadgesSection lang={lang} />
       <Suspense fallback={null}>
         <BookingBand lang={lang} />
       </Suspense>
@@ -159,7 +161,8 @@ async function BusinessStructuredData({ lang }: { lang: Lang }) {
     listVillas().catch(() => []),
     getSettings().catch(() => null),
   ]);
-  const location = getLocation(lang);
+  const { properties } = getLocation(lang);
+  const contact = getContact();
   return (
     <JsonLd
       data={businessJsonLd({
@@ -167,18 +170,22 @@ async function BusinessStructuredData({ lang }: { lang: Lang }) {
         lang,
         name: SITE_NAME,
         description: getDictionary(lang).meta.homeDescription,
-        address: location.address || undefined,
+        address: properties.map((p) => p.address),
         telephone: internationalPhone(settings?.whatsappNumber),
-        mapsUrl: location.mapsQuery
-          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.mapsQuery)}`
-          : null,
-        villas: villas.map((v) => ({
-          slug: v.slug,
-          name: v.name,
-          basePrice: v.basePrice,
-          weekendPrice: v.weekendPrice,
-          photoUrls: v.photos.map((p) => p.url),
-        })),
+        mapsUrl: properties[0]?.mapsUrl,
+        sameAs: contact.social.map((s) => s.url),
+        villas: villas.map((v) => {
+          const property = getVillaLocation(lang, v.slug);
+          return {
+            slug: v.slug,
+            name: v.name,
+            basePrice: v.basePrice,
+            weekendPrice: v.weekendPrice,
+            photoUrls: v.photos.map((p) => p.url),
+            address: property?.address,
+            mapsUrl: v.mapsUrl ?? property?.mapsUrl,
+          };
+        }),
       })}
     />
   );
@@ -238,22 +245,108 @@ async function FeaturedVillas({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Cuplikan paket menginap (B1) setelah villa unggulan; daftar lengkap ada di
+ * /paket. Tanpa paket di `content/packages.json`: tidak tampil.
+ */
+function PackagesTeaser({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const { packages } = getPackages(lang);
+  if (packages.length === 0) return null;
+  const href = localePath(lang, "/paket");
+
+  return (
+    <section aria-labelledby="paket-judul" className="mx-auto w-full max-w-6xl px-4 pb-16">
+      <div className="flex items-end justify-between gap-4">
+        <h2 id="paket-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+          <span className="eyebrow">{t.home.packagesEyebrow}</span>
+          {t.home.packagesTitle}
+        </h2>
+        <Link href={href} className="arrow-link shrink-0 text-primary max-sm:hidden">
+          {t.home.packagesMore}
+        </Link>
+      </div>
+      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+        {packages.slice(0, 4).map((pkg) => (
+          <li key={pkg.slug}>
+            <Link
+              href={`${href}#${pkg.slug}`}
+              className="group flex flex-col gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            >
+              {pkg.image ? (
+                <div className="overflow-hidden rounded-xl shadow-sm">
+                  <Image
+                    src={pkg.image.src}
+                    alt={pkg.alt}
+                    width={pkg.image.width}
+                    height={pkg.image.height}
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    className="aspect-3/4 w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
+                  />
+                </div>
+              ) : null}
+              <span className="flex flex-col gap-1">
+                <span className="text-lg leading-snug font-bold tracking-tight group-hover:underline group-hover:underline-offset-4">
+                  {pkg.title}
+                </span>
+                {pkg.subtitle ? <span className="text-sm text-muted-foreground">{pkg.subtitle}</span> : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href={href} className="arrow-link mt-8 text-primary sm:hidden">
+        {t.home.packagesMore}
+      </Link>
+    </section>
+  );
+}
+
 function LocationSection({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const location = getLocation(lang);
-  const mapsHref = location.mapsQuery
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.mapsQuery)}`
-    : null;
+  if (location.properties.length === 0 && location.access.length === 0 && location.nearby.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-16">
+    <section id="lokasi" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16">
       <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
         <span className="eyebrow">{t.home.locationEyebrow}</span>
         {t.home.locationTitle}
       </h2>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          {location.address ? <p className="text-lg">{location.address}</p> : null}
+      {location.properties.length ? (
+        <ul className="mt-6 grid gap-6 lg:grid-cols-2">
+          {location.properties.map((property) => (
+            <li key={property.name} className="flex flex-col gap-3">
+              <h3 className="font-bold">{property.name}</h3>
+              <p className="text-lg">{property.address}</p>
+              {property.embedUrl ? (
+                <iframe
+                  title={t.home.mapTitle(property.name)}
+                  src={property.embedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="aspect-video w-full rounded-xl border"
+                />
+              ) : null}
+              {property.mapsUrl ? (
+                <a
+                  href={property.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.home.openMapsFor(property.name)}
+                  className="self-start font-semibold text-primary underline underline-offset-4"
+                >
+                  {t.home.openMaps}
+                </a>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {location.access.length || location.nearby.length ? (
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
           {location.access.length ? (
             <div>
               <h3 className="font-bold">{t.home.accessTitle}</h3>
@@ -270,29 +363,15 @@ function LocationSection({ lang }: { lang: Lang }) {
               </ul>
             </div>
           ) : null}
-          {mapsHref ? (
-            <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="self-start font-semibold text-primary underline underline-offset-4">
-              {t.home.openMaps}
-            </a>
-          ) : null}
         </div>
-        {location.mapsQuery ? (
-          <iframe
-            title={t.home.locationTitle}
-            src={`https://www.google.com/maps?q=${encodeURIComponent(location.mapsQuery)}&output=embed`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="aspect-video w-full rounded-xl border"
-          />
-        ) : null}
-      </div>
+      ) : null}
     </section>
   );
 }
 
 function ReviewsSection({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
-  const reviews = getReviews().slice(0, 6);
+  const reviews = getReviews(lang).slice(0, 6);
   if (reviews.length === 0) return null;
 
   return (
@@ -305,24 +384,77 @@ function ReviewsSection({ lang }: { lang: Lang }) {
         <ul className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review, i) => (
             <li key={i} className="flex flex-col gap-3">
-              <div className="flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
-                {Array.from({ length: 5 }, (_, s) => (
-                  <Star
-                    key={s}
-                    aria-hidden
-                    className={s < review.rating ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-border"}
-                  />
-                ))}
-              </div>
+              {review.rating ? (
+                <div className="flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
+                  {Array.from({ length: 5 }, (_, s) => (
+                    <Star
+                      key={s}
+                      aria-hidden
+                      className={s < (review.rating ?? 0) ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-border"}
+                    />
+                  ))}
+                </div>
+              ) : null}
               <blockquote lang={review.lang} className="flex-1 text-lg leading-relaxed">“{review.text}”</blockquote>
               <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">{review.name}</span>
+                {review.country ? `, ${review.country}` : ""}
+                {review.source ? `, ${t.home.reviewVia(review.source)}` : ""}
                 {review.date ? `, ${formatShortDate(review.date, lang)}` : ""}
               </p>
             </li>
           ))}
         </ul>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Logo & rating di platform pemesanan (B7). Gambar berisi nilai rating, jadi
+ * nilainya juga ditulis di alt. Tanpa data di `content/badges.json`: tidak tampil.
+ */
+function BadgesSection({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const { platforms } = getBadges();
+  if (platforms.length === 0) return null;
+
+  return (
+    <section aria-labelledby="platform-judul" className="mx-auto w-full max-w-6xl px-4 pt-16 pb-4">
+      <h2 id="platform-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+        <span className="eyebrow">{t.home.badgesEyebrow}</span>
+        {t.home.badgesTitle}
+      </h2>
+      <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+        {platforms.map((badge) => {
+          const image = (
+            <Image
+              src={badge.image.src}
+              alt={t.home.badgeAlt(badge.name, badge.rating)}
+              width={badge.image.width}
+              height={badge.image.height}
+              sizes="(min-width: 1024px) 12rem, (min-width: 640px) 30vw, 45vw"
+              className="h-auto max-h-16 w-auto max-w-full object-contain"
+            />
+          );
+          return (
+            <li key={badge.name} className="flex h-28 items-center justify-center rounded-xl bg-white px-4 ring-1 ring-border">
+              {badge.url ? (
+                <a
+                  href={badge.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  {image}
+                </a>
+              ) : (
+                image
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

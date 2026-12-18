@@ -12,6 +12,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const links = [
     { href: localePath(lang, "/villa"), label: t.nav.villas },
+    { href: localePath(lang, "/paket"), label: t.nav.packages },
     { href: localePath(lang, "/faq"), label: t.nav.faq },
   ];
 

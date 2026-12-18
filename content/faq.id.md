@@ -29,6 +29,14 @@ Besaran DP dan batas pelunasan akan diinformasikan admin kami lewat WhatsApp saa
 
 Kami memahami rencana bisa berubah. Kebijakan pembatalan dan pengembalian DP akan dijelaskan admin kami lewat WhatsApp sebelum Anda membayar DP, jadi Anda tahu ketentuannya sejak awal. Hubungi kami secepatnya jika rencana Anda berubah.
 
+## Apakah Danka Romantic Villa punya lebih dari satu unit?
+
+Ya. Danka Romantic Villa terdiri dari 3 unit villa satu kamar yang identik, masing-masing dengan kolam renang pribadi. Ingin memesan lebih dari satu unit untuk rombongan? Sebutkan saja di pesan WhatsApp Anda.
+
+## Bisakah menginap mingguan atau bulanan?
+
+Bisa. Dankalih Family Villa tersedia untuk menginap harian, mingguan, maupun bulanan, dan lingkungannya tenang untuk tinggal lebih lama. Tanyakan harga menginap mingguan atau bulanan lewat WhatsApp.
+
 ## Apakah harga di website sudah final?
 
 Harga di website adalah estimasi berdasarkan harga per malam, harga weekend, dan tarif musiman. Harga final akan dikonfirmasi admin kami lewat WhatsApp.

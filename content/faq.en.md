@@ -29,6 +29,14 @@ Our admin will tell you the deposit amount and the balance due date on WhatsApp 
 
 We understand that plans can change. Our admin will explain the cancellation and deposit refund policy on WhatsApp before you pay the deposit, so you know the terms from the start. Please contact us as soon as your plans change.
 
+## Does Danka Romantic Villa have more than one unit?
+
+Yes. Danka Romantic Villa has 3 identical one-bedroom units, each with its own private pool. Want more than one unit for your group? Just mention it in your WhatsApp message.
+
+## Can I stay for a week or a month?
+
+Yes. Dankalih Family Villa is available for daily, weekly and monthly stays, in a quiet area that suits longer visits. Ask us on WhatsApp for weekly or monthly prices.
+
 ## Is the price on the website final?
 
 The price shown is an estimate based on the nightly rate, weekend rate, and seasonal rates. Our admin will confirm the final price on WhatsApp.

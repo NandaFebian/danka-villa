@@ -140,6 +140,26 @@ describe("JSON-LD LodgingBusiness", () => {
     expect(ld).not.toHaveProperty("hasMap");
   });
 
+  it("usaha dengan beberapa properti: alamat per villa dan profil sameAs", () => {
+    const ld = businessJsonLd({
+      siteUrl: SITE,
+      lang: "en",
+      name: "Danka Villa",
+      address: ["Jl. Danau Poso 113", "Jl. Tunggak Bingin 9D"],
+      sameAs: ["https://www.instagram.com/x/"],
+      villas: [{ ...VILLA, address: "Jl. Danau Poso 113", mapsUrl: "https://maps.test/a" }],
+    });
+    expect(ld.address).toEqual(["Jl. Danau Poso 113", "Jl. Tunggak Bingin 9D"]);
+    expect(ld.sameAs).toEqual(["https://www.instagram.com/x/"]);
+    expect(ld.containsPlace).toEqual([
+      expect.objectContaining({ address: "Jl. Danau Poso 113", hasMap: "https://maps.test/a" }),
+    ]);
+    // Satu alamat ditulis sebagai teks biasa, bukan daftar.
+    expect(businessJsonLd({ siteUrl: SITE, lang: "id", name: "X", address: ["Jl. Satu"], villas: [] }).address).toBe(
+      "Jl. Satu",
+    );
+  });
+
   it("villa detail berisi kamar dan fasilitas, tanpa rating buatan", () => {
     const ld = villaJsonLd({ siteUrl: SITE, lang: "en", siteName: "Danka Villa", villa: VILLA });
     expect(ld).toMatchObject({
@@ -168,7 +188,8 @@ describe("JSON-LD LodgingBusiness", () => {
 describe("buildSitemap", () => {
   it("halaman statis dan villa aktif, masing-masing dua bahasa dengan hreflang", () => {
     const entries = buildSitemap(SITE, [{ slug: "villa-kenanga", updatedAt: "2026-12-01T00:00:00Z" }]);
-    expect(entries).toHaveLength(10);
+    expect(entries).toHaveLength(12);
+    expect(entries.map((e) => e.url)).toContain("https://www.villa.test/en/paket");
     expect(entries.map((e) => e.url)).toContain("https://www.villa.test/en/villa/villa-kenanga");
     expect(entries.some((e) => e.url.includes("/dashboard"))).toBe(false);
     const villa = entries.find((e) => e.url === "https://www.villa.test/id/villa/villa-kenanga")!;

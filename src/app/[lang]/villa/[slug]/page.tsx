@@ -11,7 +11,7 @@ import { VillaDetailSkeleton } from "@/components/public/skeletons";
 import { VillaPhoto } from "@/components/public/villa-photo";
 import { parseStayQuery } from "@/lib/booking";
 import { todayIn } from "@/lib/calendar/dates";
-import { getLocation } from "@/lib/content";
+import { getVillaLocation } from "@/lib/content";
 import { SITE_NAME, SITE_URL, VILLA_TIMEZONE } from "@/lib/config";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -81,6 +81,9 @@ async function VillaDetail({
   const settings = await getSettings().catch(() => null);
   const description = villa.description[lang] ?? villa.description.id;
   const rules = villa.rules[lang] ?? villa.rules.id;
+  const amenities = villa.amenities[lang];
+  const property = getVillaLocation(lang, villa.slug);
+  const mapsUrl = villa.mapsUrl ?? property?.mapsUrl ?? null;
   const [cover, ...rest] = villa.photos;
 
   return (
@@ -94,14 +97,14 @@ async function VillaDetail({
             slug: villa.slug,
             name: villa.name,
             bedrooms: villa.bedrooms,
-            amenities: villa.amenities,
+            amenities,
             basePrice: villa.basePrice,
             weekendPrice: villa.weekendPrice,
-            mapsUrl: villa.mapsUrl,
+            mapsUrl,
             photoUrls: villa.photos.map((p) => p.url),
           },
           description: metaDescription(description, 500),
-          address: getLocation(lang).address || undefined,
+          address: property?.address,
           telephone: internationalPhone(settings?.whatsappNumber),
         })}
       />
@@ -195,13 +198,13 @@ async function VillaDetail({
           </section>
         ) : null}
 
-        {villa.amenities.length > 0 ? (
+        {amenities.length > 0 ? (
           <section aria-labelledby="fasilitas">
             <h2 id="fasilitas" className="text-xl font-bold">
               {t.detail.amenities}
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {villa.amenities.map((item) => (
+              {amenities.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
                   {item}
@@ -220,20 +223,23 @@ async function VillaDetail({
           </section>
         ) : null}
 
-        {villa.mapsUrl ? (
+        {mapsUrl || property ? (
           <section aria-labelledby="lokasi">
             <h2 id="lokasi" className="text-xl font-bold">
               {t.detail.location}
             </h2>
-            <a
-              href={villa.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-input bg-card px-4 font-semibold hover:bg-accent"
-            >
-              <MapPin className="size-4" aria-hidden />
-              {t.detail.openMaps}
-            </a>
+            {property ? <p className="mt-3">{property.address}</p> : null}
+            {mapsUrl ? (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-input bg-card px-4 font-semibold hover:bg-accent"
+              >
+                <MapPin className="size-4" aria-hidden />
+                {t.detail.openMaps}
+              </a>
+            ) : null}
           </section>
         ) : null}
       </div>
