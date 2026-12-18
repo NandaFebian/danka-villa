@@ -70,6 +70,17 @@ export function compareMonths(a: YearMonth, b: YearMonth): number {
   return a.year * 12 + a.month - (b.year * 12 + b.month);
 }
 
+/** `count` bulan berurutan mulai `start`, tidak melewati `max` (kalender 2 bulan). */
+export function visibleMonths(start: YearMonth, max: YearMonth, count: number): YearMonth[] {
+  const months: YearMonth[] = [];
+  for (let i = 0; i < count; i++) {
+    const ym = addMonths(start, i);
+    if (compareMonths(ym, max) > 0) break;
+    months.push(ym);
+  }
+  return months;
+}
+
 export function firstDayOfMonth(ym: YearMonth): IsoDate {
   return `${ym.year}-${String(ym.month).padStart(2, "0")}-01`;
 }

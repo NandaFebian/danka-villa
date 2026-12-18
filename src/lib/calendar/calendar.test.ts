@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parsePreviousStates } from "./api";
 import {
   addMonths,
+  visibleMonths,
   dashboardBounds,
   datesBetween,
   isIsoDate,
@@ -179,5 +180,19 @@ describe("error RPC", () => {
     expect(parsePreviousStates([{ date: "x", status: "booked" }])).toBeNull();
     expect(parsePreviousStates([{ date: "2026-12-21", status: "held" }])).toBeNull();
     expect(parsePreviousStates({})).toBeNull();
+  });
+});
+
+describe("visibleMonths", () => {
+  it("returns consecutive months", () => {
+    expect(visibleMonths({ year: 2026, month: 12 }, { year: 2027, month: 6 }, 2)).toEqual([
+      { year: 2026, month: 12 },
+      { year: 2027, month: 1 },
+    ]);
+  });
+  it("stops at max", () => {
+    expect(visibleMonths({ year: 2027, month: 6 }, { year: 2027, month: 6 }, 2)).toEqual([
+      { year: 2027, month: 6 },
+    ]);
   });
 });
