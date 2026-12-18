@@ -85,3 +85,14 @@ export function formatRelativeTime(then: number, now: number, lang: Lang): strin
   if (days < 30) return plural(days, "day");
   return plural(Math.floor(days / 30), "month");
 }
+
+/**
+ * Nilai rating platform "9,3/10" -> { score: "9,3", scale: "10" } dengan
+ * pemisah desimal sesuai bahasa halaman. Hanya format angka; nilainya tidak
+ * diubah. null jika formatnya tidak dikenali (tampilkan teks aslinya).
+ */
+export function splitRating(raw: string, lang: Lang): { score: string; scale: string } | null {
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+)\s*$/.exec(raw);
+  if (!m) return null;
+  return { score: lang === "en" ? m[1].replace(",", ".") : m[1].replace(".", ","), scale: m[2] };
+}

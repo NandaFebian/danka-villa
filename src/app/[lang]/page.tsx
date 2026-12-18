@@ -1,4 +1,4 @@
-import { Check, Star } from "lucide-react";
+import { Check, ChevronDown, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,7 +15,8 @@ import { VillaCard } from "@/components/public/villa-card";
 import { getBadges, getContact, getFaq, getLocation, getPackages, getReviews, getVillaLocation } from "@/lib/content";
 import { isLang, localePath, type Lang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { formatRupiah, formatShortDate } from "@/lib/i18n/format";
+import { formatRupiah, formatShortDate, splitRating } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 import { startingPrice } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { getSettings, listVillas } from "@/lib/public-data";
@@ -28,6 +29,8 @@ import { SuspenseReveal } from "@/components/ui/suspense-reveal";
 
 
 const FEATURED_COUNT = 3;
+/** Ulasan lebih panjang dari ini dipotong 6 baris + tombol "Baca selengkapnya". */
+const REVIEW_CLAMP_CHARS = 280;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -143,7 +146,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <PackagesTeaser lang={lang} />
       <LocationSection lang={lang} />
       <ReviewsSection lang={lang} />
-      <BadgesSection lang={lang} />
       <Suspense fallback={null}>
         <BookingBand lang={lang} />
       </Suspense>
@@ -369,92 +371,160 @@ function LocationSection({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Bukti dari tamu (PRD F-05, B7): nilai rating tiap platform sebagai teks
+ * (dari `content/badges.json`), lalu ulasan asli dari `content/reviews.json`.
+ * Ulasan panjang dipotong 6 baris dengan tombol "Baca selengkapnya" (CSS
+ * `.review-*` di globals.css). Di HP ulasan berupa baris geser. Tanpa ulasan
+ * dan tanpa platform: tidak tampil.
+ */
 function ReviewsSection({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const reviews = getReviews(lang).slice(0, 6);
-  if (reviews.length === 0) return null;
+  const { platforms } = getBadges();
+  const rated = platforms.filter((p) => p.rating);
+  const unrated = platforms.filter((p) => !p.rating).map((p) => p.name);
+  const moreOn = platforms.find((p) => p.url);
+  if (reviews.length === 0 && platforms.length === 0) return null;
 
   return (
-    <section className="border-y bg-card">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16">
-        <h2 className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
+    <section id="ulasan" aria-labelledby="ulasan-judul" className="scroll-mt-20 border-y bg-card">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
+        <h2 id="ulasan-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
           <span className="eyebrow">{t.home.reviewsEyebrow}</span>
           {t.home.reviewsTitle}
         </h2>
-        <ul className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((review, i) => (
-            <li key={i} className="flex flex-col gap-3">
-              {review.rating ? (
-                <div className="flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
-                  {Array.from({ length: 5 }, (_, s) => (
-                    <Star
-                      key={s}
-                      aria-hidden
-                      className={s < (review.rating ?? 0) ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-border"}
-                    />
-                  ))}
-                </div>
-              ) : null}
-              <blockquote lang={review.lang} className="flex-1 text-lg leading-relaxed">“{review.text}”</blockquote>
-              <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{review.name}</span>
-                {review.country ? `, ${review.country}` : ""}
-                {review.source ? `, ${t.home.reviewVia(review.source)}` : ""}
-                {review.date ? `, ${formatShortDate(review.date, lang)}` : ""}
+        {reviews.length ? <p className="mt-3 max-w-xl text-muted-foreground">{t.home.reviewsIntro}</p> : null}
+
+        {rated.length ? (
+          <div className="mt-8">
+            <h3 className="text-sm font-semibold">{t.home.badgesTitle}</h3>
+            <dl className="mt-3 grid grid-cols-2 gap-x-6 sm:grid-cols-4 lg:grid-cols-7">
+              {rated.map((p) => {
+                const r = splitRating(p.rating!, lang);
+                return (
+                  <div key={p.name} className="border-t py-3">
+                    <dt className="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">{p.name}</dt>
+                    <dd className="mt-1">
+                      {r ? (
+                        <>
+                          <span aria-hidden className="text-2xl font-bold tracking-tight tabular-nums">
+                            {r.score}
+                          </span>
+                          <span aria-hidden className="text-sm text-muted-foreground">
+                            /{r.scale}
+                          </span>
+                          <span className="sr-only">{t.home.ratingOutOf(r.score, r.scale)}</span>
+                        </>
+                      ) : (
+                        <span className="text-lg font-bold">{p.rating}</span>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+            {unrated.length ? (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t.home.badgesEyebrow} {unrated.join(", ")}
               </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+            ) : null}
+          </div>
+        ) : null}
 
-/**
- * Logo & rating di platform pemesanan (B7). Gambar berisi nilai rating, jadi
- * nilainya juga ditulis di alt. Tanpa data di `content/badges.json`: tidak tampil.
- */
-function BadgesSection({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang);
-  const { platforms } = getBadges();
-  if (platforms.length === 0) return null;
-
-  return (
-    <section aria-labelledby="platform-judul" className="mx-auto w-full max-w-6xl px-4 pt-16 pb-4">
-      <h2 id="platform-judul" className="reveal text-2xl font-bold tracking-tight sm:text-3xl">
-        <span className="eyebrow">{t.home.badgesEyebrow}</span>
-        {t.home.badgesTitle}
-      </h2>
-      <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-        {platforms.map((badge) => {
-          const image = (
-            <Image
-              src={badge.image.src}
-              alt={t.home.badgeAlt(badge.name, badge.rating)}
-              width={badge.image.width}
-              height={badge.image.height}
-              sizes="(min-width: 1024px) 12rem, (min-width: 640px) 30vw, 45vw"
-              className="h-auto max-h-16 w-auto max-w-full object-contain"
-            />
-          );
-          return (
-            <li key={badge.name} className="flex h-28 items-center justify-center rounded-xl bg-white px-4 ring-1 ring-border">
-              {badge.url ? (
-                <a
-                  href={badge.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {image}
+        {reviews.length ? (
+          <>
+            {/* HP: baris geser (kartu berikutnya mengintip). sm ke atas: grid.
+                Jangan pasang .reveal pada kartu: di dalam scroller, view()
+                mengikuti sumbu yang salah. */}
+            <div
+              role="region"
+              aria-label={t.home.reviewsListLabel}
+              tabIndex={0}
+              className="-mx-4 mt-10 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 pb-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0"
+            >
+              <ul className="flex items-start gap-4 sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+                {reviews.map((review, i) => {
+                  const long = review.text.length > REVIEW_CLAMP_CHARS;
+                  return (
+                    <li key={i} className="w-[85%] max-w-88 shrink-0 snap-start sm:w-auto sm:max-w-none">
+                      <figure className="review-card flex flex-col gap-4 rounded-xl bg-background p-5 ring-1 ring-border sm:p-6">
+                        {review.rating || review.source ? (
+                          <div className="flex items-center gap-3">
+                            {review.rating ? (
+                              <div className="flex gap-0.5" role="img" aria-label={`${review.rating}/5`}>
+                                {Array.from({ length: 5 }, (_, s) => (
+                                  <Star
+                                    key={s}
+                                    aria-hidden
+                                    className={
+                                      s < (review.rating ?? 0) ? "size-4 fill-amber-400 text-amber-400" : "size-4 text-border"
+                                    }
+                                  />
+                                ))}
+                              </div>
+                            ) : null}
+                            {review.source ? (
+                              <span className="text-xs font-bold tracking-[0.14em] text-primary uppercase">
+                                {t.home.reviewVia(review.source)}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                        <blockquote lang={review.lang}>
+                          <p className={cn("review-text leading-relaxed", long && "review-text-long")}>{review.text}</p>
+                        </blockquote>
+                        {long ? (
+                          <details className="review-more group/more -mt-2">
+                            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline-offset-4 outline-none marker:hidden hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                              <span className="group-open/more:hidden">{t.home.reviewReadMore}</span>
+                              <span className="hidden group-open/more:inline">{t.home.reviewReadLess}</span>
+                              <span className="sr-only">, {t.home.reviewOf(review.name)}</span>
+                              <ChevronDown
+                                aria-hidden
+                                className="size-4 transition-transform group-open/more:rotate-180 motion-reduce:transition-none"
+                              />
+                            </summary>
+                          </details>
+                        ) : null}
+                        <figcaption className="flex items-center gap-3 border-t pt-4">
+                          <span
+                            aria-hidden
+                            className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-bold text-primary"
+                          >
+                            {Array.from(review.name)[0]?.toUpperCase()}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate font-semibold">{review.name}</span>
+                            {review.country || review.date ? (
+                              <span className="text-sm text-muted-foreground">
+                                {[review.country, review.date ? formatShortDate(review.date, lang) : null]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            ) : null}
+                          </span>
+                        </figcaption>
+                      </figure>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mt-8">
+              <p aria-hidden className="text-sm text-muted-foreground sm:hidden">
+                {t.home.reviewsSwipeHint}
+              </p>
+              {moreOn?.url ? (
+                <a href={moreOn.url} target="_blank" rel="noopener noreferrer" className="arrow-link text-primary">
+                  {t.home.reviewsMoreOn(moreOn.name)}
+                  <span className="sr-only"> {t.home.opensNewTab}</span>
                 </a>
-              ) : (
-                image
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              ) : null}
+            </div>
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }

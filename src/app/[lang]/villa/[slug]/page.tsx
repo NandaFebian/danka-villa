@@ -8,6 +8,7 @@ import { BookingPanel } from "@/components/public/booking-panel";
 import { JsonLd } from "@/components/public/json-ld";
 import { LoadError } from "@/components/public/load-error";
 import { VillaDetailSkeleton } from "@/components/public/skeletons";
+import { VillaGallery } from "@/components/public/villa-gallery";
 import { VillaPhoto } from "@/components/public/villa-photo";
 import { parseStayQuery } from "@/lib/booking";
 import { todayIn } from "@/lib/calendar/dates";
@@ -84,7 +85,11 @@ async function VillaDetail({
   const amenities = villa.amenities[lang];
   const property = getVillaLocation(lang, villa.slug);
   const mapsUrl = villa.mapsUrl ?? property?.mapsUrl ?? null;
-  const [cover, ...rest] = villa.photos;
+  // Alt kosong diganti nama villa + urutan foto (sama seperti sebelumnya).
+  const photos = villa.photos.map((p, i) => ({
+    url: p.url,
+    alt: p.alt || (i === 0 ? villa.name : `${villa.name} ${i + 1}`),
+  }));
 
   return (
     <article className="flex flex-col gap-10">
@@ -127,40 +132,33 @@ async function VillaDetail({
         </ul>
       </header>
 
-      <section aria-label={t.detail.gallery} className="grid gap-2 sm:grid-cols-4 sm:grid-rows-2">
-        <VillaPhoto
-          photo={cover}
-          fallbackAlt={villa.name}
-          noPhotoLabel={t.common.noPhoto}
-          sizes="(min-width: 640px) 50vw, 100vw"
-          preload
-          className="aspect-[4/3] w-full rounded-xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:h-full sm:min-h-80"
+      {photos.length > 0 ? (
+        <VillaGallery
+          photos={photos}
+          labels={{
+            gallery: t.detail.gallery,
+            noPhoto: t.common.noPhoto,
+            viewer: t.detail.photoViewer,
+            close: t.detail.photoClose,
+            prev: t.detail.photoPrev,
+            next: t.detail.photoNext,
+            zoomIn: t.detail.photoZoomIn,
+            zoomOut: t.detail.photoZoomOut,
+            showAll: t.detail.photoShowAll(photos.length),
+            open: photos.map((p) => t.detail.photoOpen(p.alt)),
+          }}
         />
-        {rest.slice(0, 4).map((photo, i) => (
+      ) : (
+        <section aria-label={t.detail.gallery}>
           <VillaPhoto
-            key={photo.url}
-            photo={photo}
-            fallbackAlt={`${villa.name} ${i + 2}`}
+            photo={undefined}
+            fallbackAlt={villa.name}
             noPhotoLabel={t.common.noPhoto}
-            sizes="(min-width: 640px) 25vw, 100vw"
-            className="hidden aspect-[4/3] w-full rounded-xl sm:block"
+            sizes="100vw"
+            className="aspect-[4/3] w-full rounded-xl sm:aspect-[16/7]"
           />
-        ))}
-        {rest.length > 0 ? (
-          <div className="flex gap-2 overflow-x-auto sm:hidden">
-            {rest.map((photo, i) => (
-              <VillaPhoto
-                key={photo.url}
-                photo={photo}
-                fallbackAlt={`${villa.name} ${i + 2}`}
-                noPhotoLabel={t.common.noPhoto}
-                sizes="60vw"
-                className="aspect-[4/3] w-3/5 shrink-0 rounded-lg"
-              />
-            ))}
-          </div>
-        ) : null}
-      </section>
+        </section>
+      )}
 
       <BookingPanel
         lang={lang}
@@ -229,6 +227,15 @@ async function VillaDetail({
               {t.detail.location}
             </h2>
             {property ? <p className="mt-3">{property.address}</p> : null}
+            {property?.embedUrl ? (
+              <iframe
+                title={t.home.mapTitle(villa.name)}
+                src={property.embedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="mt-4 aspect-video w-full rounded-xl border"
+              />
+            ) : null}
             {mapsUrl ? (
               <a
                 href={mapsUrl}

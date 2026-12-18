@@ -445,6 +445,31 @@ body:has(#hero) .site-header:not([data-solid]) {
   }
 }
 
+/* Ulasan panjang di beranda (ReviewsSection): dipotong 6 baris, <details>
+   "Baca selengkapnya" membuka potongan lewat :has(). Teks lengkap selalu ada
+   di DOM (pembaca layar membaca semuanya). Browser tanpa :has tidak
+   memotong dan tombol disembunyikan. */
+@supports selector(:has(*)) {
+  .review-text-long {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+  }
+  .review-card:has(.review-more[open]) .review-text-long {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+  }
+}
+@supports not selector(:has(*)) {
+  .review-more {
+    display: none;
+  }
+}
+
 /* Skeleton memudar keluar lalu konten memudar masuk saat data selesai dimuat
    (components/ui/suspense-reveal.tsx). */
 ::view-transition-old(.skeleton-out) {
