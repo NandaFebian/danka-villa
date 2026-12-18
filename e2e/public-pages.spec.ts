@@ -9,8 +9,14 @@ const PUBLIC_PAGES = [
   "/en",
   "/id/villa",
   "/en/villa",
-  "/id/villa/villa-kenanga",
-  "/en/villa/villa-kenanga",
+  "/id/villa/villa-danka",
+  "/en/villa/villa-danka",
+  "/id/villa/villa-danka-2",
+  "/en/villa/villa-danka-3",
+  "/id/villa/villa-dankalih",
+  "/en/villa/villa-dankalih",
+  "/id/paket",
+  "/en/paket",
   "/id/faq",
   "/en/faq",
   "/id/privasi",
@@ -27,7 +33,7 @@ test("semua halaman publik terbuka tanpa login", async ({ page }) => {
 });
 
 test("tamu tanpa login bisa menekan tombol booking", async ({ page }) => {
-  await page.goto("/id/villa/villa-kenanga");
+  await page.goto("/id/villa/villa-danka");
   await page.context().route("https://wa.me/**", (route) => route.abort());
   const link = page.getByRole("link", { name: /Booking via WhatsApp/ });
   await expect(link).toBeVisible();
@@ -45,7 +51,28 @@ test("villa yang tidak ada mendapat status 404", async ({ page }) => {
 test("sitemap dan robots tersedia", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect(await sitemap.text()).toContain("/id/villa/villa-kenanga");
+  const sitemapText = await sitemap.text();
+  for (const slug of ["villa-danka", "villa-danka-2", "villa-danka-3", "villa-dankalih"]) {
+    expect(sitemapText).toContain(`/id/villa/${slug}<`);
+  }
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("Disallow: /dashboard");
+});
+
+test("URL situs lama dialihkan permanen ke halaman baru", async ({ request }) => {
+  const cases: [string, string][] = [
+    ["/romantic-villa", "/en/villa/villa-danka"],
+    ["/family-villa", "/en/villa/villa-dankalih"],
+    ["/honeymoon-package", "/en/paket#honeymoon"],
+    ["/contact", "/en#lokasi"],
+  ];
+  for (const [from, to] of cases) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    const location = new URL(response.headers().location, "http://localhost");
+    expect(location.pathname + location.hash, from).toBe(to);
+  }
+  // Versi dengan garis miring di akhir (format WordPress) tetap sampai tujuan.
+  const response = await request.get("/romantic-villa/");
+  expect(response.url()).toMatch(/\/en\/villa\/villa-danka$/);
 });

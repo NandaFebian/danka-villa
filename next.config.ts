@@ -8,6 +8,27 @@ const storagePattern = supabaseUrl
 const isLocalSupabase =
   !!supabaseUrl && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(new URL(supabaseUrl).hostname);
 
+// URL situs WordPress lama di domain yang sama (bahasa Inggris), dialihkan
+// permanen (308) ke halaman baru supaya link & peringkat pencarian tidak hilang.
+// Versi dengan garis miring di akhir ("/about/") lebih dulu dibuang oleh
+// redirect bawaan Next (`trailingSlash: false`), lalu cocok dengan aturan ini.
+// Anchor paket (#slug) = `slug` di content/packages.json.
+const LEGACY_REDIRECTS = [
+  { source: "/romantic-villa", destination: "/en/villa/villa-danka" },
+  { source: "/family-villa", destination: "/en/villa/villa-dankalih" },
+  { source: "/about", destination: "/en" },
+  { source: "/contact", destination: "/en#lokasi" },
+  { source: "/honeymoon-package", destination: "/en/paket#honeymoon" },
+  { source: "/intimate-package", destination: "/en/paket#intimate" },
+  { source: "/one-night-lovecation-package", destination: "/en/paket#lovecation" },
+  { source: "/romantic-dinner-package", destination: "/en/paket#romantic-dinner" },
+  { source: "/chse", destination: "/en" },
+  // Halaman contoh bawaan tema lama (bukan konten villa).
+  { source: "/services", destination: "/en" },
+  { source: "/projects", destination: "/en" },
+  { source: "/testimonials", destination: "/en" },
+].map((r) => ({ ...r, permanent: true }));
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -38,7 +59,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // "/" mengarah ke bahasa default (PRD 9.2). Sementara (307) agar bebas diubah.
-    return [{ source: "/", destination: "/id", permanent: false }];
+    return [{ source: "/", destination: "/id", permanent: false }, ...LEGACY_REDIRECTS];
   },
   turbopack: {
     rules: {
