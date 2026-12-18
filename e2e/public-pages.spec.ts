@@ -76,3 +76,9 @@ test("URL situs lama dialihkan permanen ke halaman baru", async ({ request }) =>
   const response = await request.get("/romantic-villa/");
   expect(response.url()).toMatch(/\/en\/villa\/villa-danka$/);
 });
+
+test("detail villa menampilkan fasilitas sebagai kartu", async ({ page }) => {
+  await page.goto("/id/villa/villa-danka");
+  const section = page.locator("section", { has: page.locator("#fasilitas") });
+  await expect(section.getByTestId("amenity-card").first()).toBeVisible();
+});

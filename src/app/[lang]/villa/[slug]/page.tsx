@@ -115,6 +115,9 @@ async function VillaDetail({
       />
       <BackLink lang={lang} />
       <header className="flex flex-col gap-3">
+        {settings?.siteName ? (
+          <p className="text-xs font-bold tracking-[0.12em] text-primary uppercase">{settings.siteName}</p>
+        ) : null}
         <h1 className="font-display text-4xl font-semibold tracking-[-0.01em] text-balance sm:text-6xl">{villa.name}</h1>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-lg text-muted-foreground">
           <li className="flex items-center gap-1.5">
@@ -186,35 +189,39 @@ async function VillaDetail({
         initial={query}
       />
 
-      <div className="grid gap-x-12 gap-y-10 border-t pt-10 lg:grid-cols-2">
+      {amenities.length > 0 ? (
+        <section aria-labelledby="fasilitas" className="-mx-4 bg-muted px-4 py-16 sm:-mx-6 sm:px-6 sm:rounded-md">
+          <h2 id="fasilitas" className="font-display text-3xl font-semibold sm:text-4xl">
+            {t.detail.amenities}
+          </h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {amenities.map((item) => (
+              <li
+                key={item}
+                data-testid="amenity-card"
+                className="flex items-start gap-3 rounded-md border bg-card p-5"
+              >
+                <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
         {description ? (
           <section aria-labelledby="tentang">
-            <h2 id="tentang" className="font-display text-2xl font-semibold">
+            <h2 id="tentang" className="font-display text-3xl font-semibold">
               {t.detail.about}
             </h2>
             <Paragraphs text={description} />
           </section>
         ) : null}
 
-        {amenities.length > 0 ? (
-          <section aria-labelledby="fasilitas">
-            <h2 id="fasilitas" className="font-display text-2xl font-semibold">
-              {t.detail.amenities}
-            </h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {amenities.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
         {rules ? (
           <section aria-labelledby="aturan">
-            <h2 id="aturan" className="font-display text-2xl font-semibold">
+            <h2 id="aturan" className="font-display text-3xl font-semibold">
               {t.detail.rules}
             </h2>
             <Paragraphs text={rules} />
@@ -223,7 +230,7 @@ async function VillaDetail({
 
         {mapsUrl || property ? (
           <section aria-labelledby="lokasi">
-            <h2 id="lokasi" className="font-display text-2xl font-semibold">
+            <h2 id="lokasi" className="font-display text-3xl font-semibold">
               {t.detail.location}
             </h2>
             {property ? <p className="mt-3">{property.address}</p> : null}
@@ -233,7 +240,7 @@ async function VillaDetail({
                 src={property.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="mt-4 aspect-video w-full rounded-xl border"
+                className="mt-4 aspect-video w-full rounded-md border"
               />
             ) : null}
             {mapsUrl ? (
