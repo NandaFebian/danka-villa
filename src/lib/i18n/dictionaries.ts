@@ -155,6 +155,7 @@ const id = {
       booked: "Sudah Dipesan",
       blocked: "Tidak Tersedia",
       selected: "Pilihan Anda",
+      inRange: "Dalam rentang",
     },
     status: {
       available: "Tersedia",
@@ -180,6 +181,7 @@ const id = {
     clear: "Hapus tanggal",
     estimate: "Estimasi harga",
     nights: (n: number) => `${n} malam`,
+    summaryTitle: (n: number, villa: string) => `${n} malam di ${villa}`,
     kindBase: "Malam biasa",
     kindWeekend: "Malam weekend (Jumat & Sabtu)",
     kindSeasonal: "Tarif musiman",
@@ -393,6 +395,7 @@ const en: Dictionary = {
       booked: "Booked",
       blocked: "Unavailable",
       selected: "Your dates",
+      inRange: "In range",
     },
     status: {
       available: "Available",
@@ -418,6 +421,7 @@ const en: Dictionary = {
     clear: "Clear dates",
     estimate: "Price estimate",
     nights: (n: number) => `${n} ${n === 1 ? "night" : "nights"}`,
+    summaryTitle: (n: number, villa: string) => `${n} ${n === 1 ? "night" : "nights"} at ${villa}`,
     kindBase: "Regular nights",
     kindWeekend: "Weekend nights (Friday & Saturday)",
     kindSeasonal: "Seasonal rate",

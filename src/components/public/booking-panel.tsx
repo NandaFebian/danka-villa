@@ -256,8 +256,9 @@ export function BookingPanel({
   })();
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <section aria-labelledby="kalender-judul" className="flex-1">
+    <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <div className="flex flex-col gap-6 lg:col-span-7">
+      <section aria-labelledby="kalender-judul" className="rounded-md border bg-card p-4 sm:p-6">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="kalender-judul" className="font-display text-2xl font-semibold">
             {t.detail.calendar}
@@ -291,51 +292,15 @@ export function BookingPanel({
           isEnabled={(date) => canTap(selection, date, statuses, bounds)}
           onTap={onTap}
           onMonthChange={changeMonth}
+          months={2}
         />
         <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
           {checkIn && !checkOut ? t.calendar.pickCheckOut : !checkIn ? t.calendar.pickCheckIn : null}
         </p>
       </section>
 
-      <aside
-        aria-labelledby="booking-judul"
-        className="flex w-full flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5 lg:sticky lg:top-20 lg:w-96"
-        data-testid="booking-box"
-      >
-        <h2 id="booking-judul" className="font-display text-2xl font-semibold">
-          {t.booking.title}
-        </h2>
-
-        <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border p-3">
-            <dt className="text-sm text-muted-foreground">{t.booking.checkIn}</dt>
-            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkin-value">
-              {checkIn ? formatFullDate(checkIn, lang) : t.booking.notChosen}
-            </dd>
-          </div>
-          <div className="rounded-lg border p-3">
-            <dt className="text-sm text-muted-foreground">{t.booking.checkOut}</dt>
-            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkout-value">
-              {checkOut ? formatFullDate(checkOut, lang) : t.booking.notChosen}
-            </dd>
-          </div>
-        </dl>
-        {checkIn ? (
-          <button
-            type="button"
-            onClick={() => {
-              setSelection(EMPTY_SELECTION);
-              setChanged(false);
-            }}
-            className="-mt-2 flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline"
-          >
-            <X className="size-4" aria-hidden />
-            {t.booking.clear}
-          </button>
-        ) : null}
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="jumlah-tamu" className="text-sm font-medium">
+        <section className="flex flex-col gap-3 rounded-md border bg-muted/60 p-4 sm:p-6">
+          <label htmlFor="jumlah-tamu" className="font-display text-2xl font-semibold">
             {t.booking.guests}
           </label>
           <div className="flex items-center gap-2">
@@ -368,7 +333,47 @@ export function BookingPanel({
               <Plus className="size-5" aria-hidden />
             </button>
           </div>
-        </div>
+        </section>
+      </div>
+
+      <aside
+        aria-labelledby="booking-judul"
+        className="flex w-full flex-col gap-4 rounded-md border bg-card p-4 shadow-sm sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
+        data-testid="booking-box"
+      >
+        <h2 id="booking-judul" className="font-display text-2xl font-semibold">
+          {estimate && estimate.nights.length > 0
+            ? t.booking.summaryTitle(estimate.nights.length, villa.name)
+            : t.booking.title}
+        </h2>
+
+        <dl className="grid grid-cols-2 gap-3">
+          <div className="rounded-lg border p-3">
+            <dt className="text-sm text-muted-foreground">{t.booking.checkIn}</dt>
+            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkin-value">
+              {checkIn ? formatFullDate(checkIn, lang) : t.booking.notChosen}
+            </dd>
+          </div>
+          <div className="rounded-lg border p-3">
+            <dt className="text-sm text-muted-foreground">{t.booking.checkOut}</dt>
+            <dd className="mt-0.5 text-sm font-semibold" data-testid="checkout-value">
+              {checkOut ? formatFullDate(checkOut, lang) : t.booking.notChosen}
+            </dd>
+          </div>
+        </dl>
+        {checkIn ? (
+          <button
+            type="button"
+            onClick={() => {
+              setSelection(EMPTY_SELECTION);
+              setChanged(false);
+            }}
+            className="-mt-2 flex items-center gap-1 self-start text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            <X className="size-4" aria-hidden />
+            {t.booking.clear}
+          </button>
+        ) : null}
 
         {estimate && validation && !validation.issues.some((i) => i.code === "INVALID_RANGE") ? (
           <PriceSummary t={t} lines={estimate.breakdown} total={estimate.total} nights={estimate.nights.length} />

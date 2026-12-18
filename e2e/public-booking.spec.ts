@@ -109,3 +109,15 @@ test("perubahan dari dashboard tampil ≤ 5 detik tanpa reload", async ({ browse
   await staff.getByRole("button", { name: "Batalkan" }).click();
   await expect(staff.getByText(/Dibatalkan/)).toBeVisible();
 });
+
+test("kalender dua bulan di desktop, satu bulan di HP", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(VILLA);
+  const months = page.getByTestId("calendar-month");
+  await expect(months).toHaveCount(2);
+  await expect(months.nth(1)).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(months.nth(0)).toBeVisible();
+  await expect(months.nth(1)).toBeHidden();
+});
